@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>协方差矩阵实时可视化器 · Concept Atlas</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --border: #24324a;
+      --border-strong: #334768;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f59e0b;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --violet: #a78bfa;
+      --green: #34d399;
+      --danger: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb span.sep {
+      color: var(--text-dim);
+    }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    h1 .sym {
+      color: var(--accent);
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.7);
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(21, 30, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Stage Card */
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .regime-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .regime-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .regime-badge.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: var(--danger);
+    }
+
+    .regime-badge.whitened {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip-toggle input {
+      display: none;
+    }
+
+    .chip-toggle .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.4;
+      transition: opacity 0.15s ease;
+    }
+
+    .chip-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1c283d;
+    }
+
+    .chip-toggle.active .swatch {
+      opacity: 1;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 680px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    canvas#viz {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.78);
+      border: 1px solid rgba(51, 71, 104, 0.55);
+      padding: 4px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint strong {
+      color: #ffffff;
+    }
+
+    /* Guided Experiments Footer inside Stage */
+    .experiments {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .experiments {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exp-btn {
+      text-align: left;
+      background: rgba(11, 16, 27, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .exp-btn .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .exp-btn .exp-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 15px 16px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Sliders */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-of-type {
+      margin-bottom: 14px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .control-label {
+      color: var(--text);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-label .math {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      min-width: 56px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2c44;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .lock-pill.locked {
+      color: var(--gold);
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+      border-color: #7dd3fc;
+    }
+
+    .btn-primary.active {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .alert-inline {
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .alert-inline.show {
+      display: block;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Matrix & Spectral Telemetry */
+    .matrix-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .matrix-lhs {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 18px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .matrix-lhs strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .matrix-bracket {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(72px, 1fr));
+      gap: 6px 14px;
+      padding: 6px 14px;
+      border-left: 2px solid var(--text-muted);
+      border-right: 2px solid var(--text-muted);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .matrix-bracket .diag {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .matrix-bracket .off {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-cell {
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-cell .k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-cell .v {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .metric-cell .sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    .metric-cell.l1 .v { color: var(--gold); }
+    .metric-cell.l2 .v { color: var(--teal); }
+    .metric-cell.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .metric-cell.danger .v { color: var(--danger); }
+
+    /* Probe Distance Card */
+    .probe-coords {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 5px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .dist-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .dist-box {
+      border-radius: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: rgba(9, 14, 24, 0.6);
+    }
+
+    .dist-box.euc {
+      border-left: 3px solid var(--accent);
+    }
+
+    .dist-box.mah {
+      border-left: 3px solid var(--rose);
+    }
+
+    .dist-box .d-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .dist-box .d-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .dist-box.euc .d-val { color: var(--accent); }
+    .dist-box.mah .d-val { color: var(--rose); }
+
+    .bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #1c273c;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .bar-fill.euc { background: var(--accent); }
+    .bar-fill.mah { background: var(--rose); }
+
+    .probe-insight {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .probe-insight strong {
+      color: var(--text);
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-line.dashed {
+      background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="breadcrumb">
+          <span>Concept Atlas</span>
+          <span class="sep">/</span>
+          <span>Interactive Lab</span>
+        </div>
+        <h1>协方差矩阵实时可视化器 <span class="sym">Σ</span></h1>
+        <p class="subtitle">超椭球骨架 · 线性形变与白化算子 · 欧氏距离 vs 马氏距离标尺</p>
+      </div>
+      <div class="header-actions">
+        <a id="readmeLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas/blob/main/concepts/covariance-matrix/README.md" target="_blank" rel="noopener">查看概念笔记 README</a>
+        <a id="atlasLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener">返回 Concept Atlas 总图</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Interactive Canvas Stage -->
+      <section class="card stage-card">
+        <div class="stage-topbar">
+          <div id="regimeBadge" class="regime-badge">
+            <span class="dot"></span>
+            <span id="regimeText">倾斜满秩椭圆</span>
+          </div>
+          <div class="layer-toggles">
+            <label class="chip-toggle active" data-layer="samples">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#60a5fa"></span>散点云
+            </label>
+            <label class="chip-toggle active" data-layer="ellipses">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#38bdf8"></span>1σ/2σ/3σ 椭圆
+            </label>
+            <label class="chip-toggle active" data-layer="axes">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#f59e0b"></span>特征主轴
+            </label>
+            <label class="chip-toggle active" data-layer="probe">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#fb7185"></span>探针与距离圈
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="viz"></canvas>
+          <div class="canvas-hint">
+            拖动白色探针点 <strong>P</strong> 对比距离；右侧与顶部为 <strong>x₁, x₂ 边缘分布</strong>
+          </div>
+        </div>
+
+        <div class="legend-inline">
+          <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>主轴 u₁√λ₁</span>
+          <span class="legend-item"><span class="legend-line" style="background:#2dd4bf"></span>次轴 u₂√λ₂</span>
+          <span class="legend-item"><span class="legend-line dashed"></span>欧氏等距圆 ‖P‖₂</span>
+          <span class="legend-item"><span class="legend-line" style="background:#fb7185"></span>马氏等距椭圆 d_M(P)</span>
+        </div>
+
+        <div class="experiments">
+          <button class="exp-btn" id="expMarginal" type="button">
+            <span class="exp-tag">实验 1 · 锁定边缘看相关</span>
+            <span class="exp-desc">锁定 σ₁, σ₂，拖动 ρ 观察顶部/右侧边缘分布纹丝不动。</span>
+          </button>
+          <button class="exp-btn" id="expSingular" type="button">
+            <span class="exp-tag">实验 2 · 逼近奇异秩亏</span>
+            <span class="exp-desc">将 ρ 拉至 0.99，直击 λ₂ → 0、面积坍缩与条件数飙升。</span>
+          </button>
+          <button class="exp-btn" id="expWhiten" type="button">
+            <span class="exp-tag">实验 3 · 探针与一键白化</span>
+            <span class="exp-desc">把 P 置于短轴侧，点击白化看马氏距离与欧氏距离重合。</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Controls & Readouts -->
+      <aside class="sidebar">
+        <!-- Parameter Controls -->
+        <section class="card panel">
+          <div class="panel-title">
+            <span>分布参数</span>
+            <button id="lockSigmaBtn" class="lock-pill" type="button" title="锁定 σ₁ 和 σ₂，仅拖动相关系数 ρ">
+              <span id="lockIcon">🔓</span>
+              <span id="lockLabel">锁定 σ₁, σ₂</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="sigma1">
+                <span>标准差</span><span class="math">σ₁</span>
+                <span style="color:var(--text-dim);font-size:11.5px">(Var = <span id="var1Text">4.00</span>)</span>
+              </label>
+              <span class="control-val" id="sigma1Val">2.00</span>
+            </div>
+            <input id="sigma1" type="range" min="0.30" max="2.80" step="0.05" value="2.00" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="sigma2">
+                <span>标准差</span><span class="math">σ₂</span>
+                <span style="color:var(--text-dim);font-size:11.5px">(Var = <span id="var2Text">1.69</span>)</span>
+              </label>
+              <span class="control-val" id="sigma2Val">1.30</span>
+            </div>
+            <input id="sigma2" type="range" min="0.30" max="2.80" step="0.05" value="1.30" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="rho">
+                <span>相关系数</span><span class="math">ρ</span>
+                <span style="color:var(--text-dim);font-size:11.5px">(Cov = <span id="covText">2.03</span>)</span>
+              </label>
+              <span class="control-val" id="rhoVal">+0.78</span>
+            </div>
+            <input id="rho" type="range" min="-1.00" max="1.00" step="0.01" value="0.78" />
+          </div>
+
+          <div id="whitenAlert" class="alert-inline">
+            当前 |ρ| = 1，det(Σ) = 0 导致矩阵奇异不可逆，无法计算 Σ⁻¹/² 白化。请将 |ρ| 调至 &lt; 1（例如 0.99）再试。
+          </div>
+
+          <div class="action-row">
+            <button id="whitenBtn" class="btn btn-primary" type="button">✦ 一键白化 (Σ⁻¹/²)</button>
+            <button id="resampleBtn" class="btn" type="button" title="重新抽取随机样本云">重采样</button>
+            <button id="resetBtn" class="btn" type="button" title="重置默认参数">重置</button>
+          </div>
+
+          <div class="presets">
+            <button class="preset-btn" data-preset="iso" type="button">各向同性 σ²I</button>
+            <button class="preset-btn" data-preset="diag" type="button">对角阵 (轴对齐)</button>
+            <button class="preset-btn" data-preset="pos" type="button">强正相关</button>
+            <button class="preset-btn" data-preset="neg" type="button">强负相关</button>
+            <button class="preset-btn" data-preset="near" type="button">近奇异 ρ=0.99</button>
+            <button class="preset-btn" data-preset="singular" type="button">秩亏坍缩 ρ=1</button>
+          </div>
+        </section>
+
+        <!-- Probe Point Distance Comparison -->
+        <section class="card panel">
+          <div class="panel-title">
+            <span>探针点 P · 距离标尺对比</span>
+            <span class="probe-coords" id="probeCoords">P = (1.60, -1.20)</span>
+          </div>
+
+          <div class="dist-compare">
+            <div class="dist-box euc">
+              <div class="d-label">欧氏距离 ‖P‖₂</div>
+              <div class="d-val" id="eucVal">2.00</div>
+              <div class="bar-track"><div class="bar-fill euc" id="eucBar" style="width:40%"></div></div>
+            </div>
+            <div class="dist-box mah">
+              <div class="d-label">马氏距离 d_M(P, 0)</div>
+              <div class="d-val" id="mahVal">3.12</div>
+              <div class="bar-track"><div class="bar-fill mah" id="mahBar" style="width:62%"></div></div>
+            </div>
+          </div>
+
+          <div class="probe-insight" id="probeInsight">
+            拖动白色探针点 <strong>P</strong>，观察沿主轴与沿短轴偏移时两种距离的巨大差异。
+          </div>
+        </section>
+
+        <!-- Matrix & Spectral Properties -->
+        <section class="card panel">
+          <div class="panel-title">
+            <span>矩阵结构与谱分解 (Σ = UΛUᵀ)</span>
+            <span style="font-family:var(--mono);font-size:11.5px;color:var(--text-dim)" id="rankBadge">rank = 2</span>
+          </div>
+
+          <div class="matrix-box">
+            <div class="matrix-lhs" id="matrixLabel"><strong>Σ</strong> =</div>
+            <div class="matrix-bracket">
+              <span class="diag" id="m00">4.00</span>
+              <span class="off" id="m01">2.03</span>
+              <span class="off" id="m10">2.03</span>
+              <span class="diag" id="m11">1.69</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell l1">
+              <div class="k"><span>主特征值 λ₁</span><span>半长轴 √λ₁</span></div>
+              <div class="v" id="l1Val">5.17</div>
+              <div class="sub" id="l1Sub">√λ₁ = 2.27 · θ = +30.0°</div>
+            </div>
+            <div class="metric-cell l2" id="l2Cell">
+              <div class="k"><span>次特征值 λ₂</span><span>半短轴 √λ₂</span></div>
+              <div class="v" id="l2Val">0.52</div>
+              <div class="sub" id="l2Sub">√λ₂ = 0.72</div>
+            </div>
+            <div class="metric-cell">
+              <div class="k"><span>总方差 tr(Σ)</span><span>λ₁ + λ₂</span></div>
+              <div class="v" id="traceVal">5.69</div>
+              <div class="sub" id="condSub">条件数 κ = 9.9</div>
+            </div>
+            <div class="metric-cell" id="detCell">
+              <div class="k"><span>广义方差 det(Σ)</span><span>λ₁ · λ₂</span></div>
+              <div class="v" id="detVal">2.65</div>
+              <div class="sub" id="areaSub">1σ 面积 π√det = 5.11</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- DOM Elements ----------
+      const canvas = document.getElementById('viz');
+      const ctx = canvas.getContext('2d');
+
+      const s1Input = document.getElementById('sigma1');
+      const s2Input = document.getElementById('sigma2');
+      const rhoInput = document.getElementById('rho');
+      const s1Val = document.getElementById('sigma1Val');
+      const s2Val = document.getElementById('sigma2Val');
+      const rhoVal = document.getElementById('rhoVal');
+      const var1Text = document.getElementById('var1Text');
+      const var2Text = document.getElementById('var2Text');
+      const covText = document.getElementById('covText');
+
+      const lockSigmaBtn = document.getElementById('lockSigmaBtn');
+      const lockIcon = document.getElementById('lockIcon');
+      const lockLabel = document.getElementById('lockLabel');
+      const whitenBtn = document.getElementById('whitenBtn');
+      const whitenAlert = document.getElementById('whitenAlert');
+      const resampleBtn = document.getElementById('resampleBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeText = document.getElementById('regimeText');
+      const matrixLabel = document.getElementById('matrixLabel');
+      const rankBadge = document.getElementById('rankBadge');
+
+      const m00El = document.getElementById('m00');
+      const m01El = document.getElementById('m01');
+      const m10El = document.getElementById('m10');
+      const m11El = document.getElementById('m11');
+
+      const l1Val = document.getElementById('l1Val');
+      const l1Sub = document.getElementById('l1Sub');
+      const l2Val = document.getElementById('l2Val');
+      const l2Sub = document.getElementById('l2Sub');
+      const l2Cell = document.getElementById('l2Cell');
+      const traceVal = document.getElementById('traceVal');
+      const condSub = document.getElementById('condSub');
+      const detVal = document.getElementById('detVal');
+      const detCell = document.getElementById('detCell');
+      const areaSub = document.getElementById('areaSub');
+
+      const probeCoordsEl = document.getElementById('probeCoords');
+      const eucValEl = document.getElementById('eucVal');
+      const mahValEl = document.getElementById('mahVal');
+      const eucBarEl = document.getElementById('eucBar');
+      const mahBarEl = document.getElementById('mahBar');
+      const probeInsightEl = document.getElementById('probeInsight');
+
+      // ---------- State ----------
+      const DEFAULTS = {
+        sigma1: 2.0,
+        sigma2: 1.3,
+        rho: 0.78,
+        probe: { x: 1.65, y: -1.15 }
+      };
+
+      const state = {
+        sigma1: DEFAULTS.sigma1,
+        sigma2: DEFAULTS.sigma2,
+        rho: DEFAULTS.rho,
+        sigmaLocked: false,
+        // Probe point stored in DATA space (x1, x2)
+        probeData: { ...DEFAULTS.probe },
+        draggingProbe: false,
+        hoverProbe: false,
+        // Whitening animation state: w=0 (data space), w=1 (whitened space)
+        whitenedTarget: 0,
+        w: 0,
+        animating: false,
+        animStartTime: 0,
+        animFrom: 0,
+        animTo: 0,
+        layers: {
+          samples: true,
+          ellipses: true,
+          axes: true,
+          probe: true
+        },
+        seed: 42,
+        latentZ: []
+      };
+
+      // World coordinate range for the square 2D plot
+      const WORLD_RANGE = 5.6; // [-5.6, 5.6]
+      const MARGINAL_RATIO = 0.16; // 16% of canvas for top/right marginal plots
+      const SAMPLE_COUNT = 420;
+
+      // ---------- Deterministic PRNG & Latent Samples ----------
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function generateLatentSamples(seed) {
+        const rand = mulberry32(seed);
+        const pts = [];
+        for (let i = 0; i < SAMPLE_COUNT; i++) {
+          const u1 = Math.max(1e-7, rand());
+          const u2 = rand();
+          const r = Math.sqrt(-2 * Math.log(u1));
+          const theta = 2 * Math.PI * u2;
+          pts.push([r * Math.cos(theta), r * Math.sin(theta)]);
+        }
+        state.latentZ = pts;
+      }
+
+      // ---------- Linear Algebra Helpers ----------
+      function computeBaseEigen(s1, s2, rho) {
+        const v1 = s1 * s1;
+        const v2 = s2 * s2;
+        const cov = rho * s1 * s2;
+        const tr = v1 + v2;
+        const diff = v1 - v2;
+        const disc = Math.sqrt(diff * diff + 4 * cov * cov);
+        const l1 = Math.max(0, 0.5 * (tr + disc));
+        const l2 = Math.max(0, 0.5 * (tr - disc));
+        const theta = (Math.abs(cov) < 1e-12 && Math.abs(diff) < 1e-12)
+          ? 0
+          : 0.5 * Math.atan2(2 * cov, diff);
+        const c = Math.cos(theta);
+        const s = Math.sin(theta);
+        const singular = l2 < 1e-9;
+        return { v1, v2, cov, l1, l2, theta, c, s, singular };
+      }
+
+      // Apply symmetric matrix U * diag(d1, d2) * U^T to vector (x, y)
+      function applySym(c, s, d1, d2, x, y) {
+        // Project onto eigenvectors u1 = (c, s), u2 = (-s, c)
+        const p1 = c * x + s * y;
+        const p2 = -s * x + c * y;
+        const q1 = d1 * p1;
+        const q2 = d2 * p2;
+        return [c * q1 - s * q2, s * q1 + c * q2];
+      }
+
+      // Current interpolated covariance and operators at whitening progress w in [0, 1]
+      function getCurrentFrame() {
+        const base = computeBaseEigen(state.sigma1, state.sigma2, state.rho);
+        const w = base.singular ? 0 : state.w;
+
+        // Effective eigenvalues along the geodesic Sigma(w) = U Lambda^(1-w) U^T
+        const effL1 = base.singular ? base.l1 : Math.pow(base.l1, 1 - w);
+        const effL2 = base.singular ? 0 : Math.pow(base.l2, 1 - w);
+        const sL1 = Math.sqrt(effL1);
+        const sL2 = Math.sqrt(effL2);
+
+        // Effective covariance matrix entries
+        const { c, s } = base;
+        const m00 = effL1 * c * c + effL2 * s * s;
+        const m11 = effL1 * s * s + effL2 * c * c;
+        const m01 = (effL1 - effL2) * c * s;
+
+        // Effective marginal stds
+        const effS1 = Math.sqrt(Math.max(1e-12, m00));
+        const effS2 = Math.sqrt(Math.max(1e-12, m11));
+
+        // Probe point mapped by A(w) = U Lambda^(-w/2) U^T
+        let px = state.probeData.x;
+        let py = state.probeData.y;
+        if (!base.singular && w > 0) {
+          const inv1 = Math.pow(base.l1, -w / 2);
+          const inv2 = Math.pow(base.l2, -w / 2);
+          [px, py] = applySym(c, s, inv1, inv2, px, py);
+        }
+
+        // Euclidean distance in current displayed space
+        const euc = Math.hypot(px, py);
+
+        // Mahalanobis distance (invariant under whitening!)
+        const u1Dot = c * state.probeData.x + s * state.probeData.y;
+        const u2Dot = -s * state.probeData.x + c * state.probeData.y;
+        let mah;
+        if (base.singular) {
+          mah = Math.abs(u2Dot) > 1e-4 ? Infinity : Math.abs(u1Dot) / Math.sqrt(base.l1);
+        } else {
+          mah = Math.sqrt((u1Dot * u1Dot) / base.l1 + (u2Dot * u2Dot) / base.l2);
+        }
+
+        return {
+          base, w, effL1, effL2, sL1, sL2,
+          m00, m01, m11, effS1, effS2,
+          probe: { x: px, y: py },
+          euc, mah
+        };
+      }
+
+      // ---------- Geometry & Coordinate Mapping ----------
+      function getLayout(width, height) {
+        const padLeft = 36;
+        const padBottom = 30;
+        const padTop = 10;
+        const padRight = 10;
+        const availW = width - padLeft - padRight;
+        const availH = height - padTop - padBottom;
+        const side = Math.min(availW, availH);
+
+        const marg = Math.max(54, Math.floor(side * MARGINAL_RATIO));
+        const gap = 8;
+        const plotSize = Math.max(120, side - marg - gap);
+
+        const plotX = padLeft + Math.floor((availW - (plotSize + gap + marg)) / 2);
+        const plotY = padTop + marg + gap + Math.floor((availH - (plotSize + gap + marg)) / 2);
+
+        return {
+          plotX,
+          plotY,
+          plotSize,
+          marg,
+          gap,
+          cx: plotX + plotSize / 2,
+          cy: plotY + plotSize / 2,
+          scale: plotSize / (2 * WORLD_RANGE)
+        };
+      }
+
+      function worldToCanvas(layout, wx, wy) {
+        return [
+          layout.cx + wx * layout.scale,
+          layout.cy - wy * layout.scale
+        ];
+      }
+
+      function canvasToWorld(layout, cx, cy) {
+        return [
+          (cx - layout.cx) / layout.scale,
+          (layout.cy - cy) / layout.scale
+        ];
+      }
+
+      // ---------- Rendering ----------
+      function draw() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        if (width < 10 || height < 10) return;
+
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const layout = getLayout(width, height);
+        const frame = getCurrentFrame();
+        const { base, effL1, effL2, sL1, sL2, effS1, effS2, probe, euc, mah } = frame;
+        const { plotX, plotY, plotSize, marg, gap, cx, cy, scale } = layout;
+
+        // 1. Main plot background & grid
+        ctx.fillStyle = '#0b111e';
+        ctx.fillRect(plotX, plotY, plotSize, plotSize);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plotX, plotY, plotSize, plotSize);
+        ctx.clip();
+
+        // Grid lines
+        ctx.lineWidth = 1;
+        for (let k = -5; k <= 5; k++) {
+          const [gx] = worldToCanvas(layout, k, 0);
+          const [, gy] = worldToCanvas(layout, 0, k);
+          ctx.strokeStyle = k === 0 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(51, 71, 104, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(gx, plotY);
+          ctx.lineTo(gx, plotY + plotSize);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(plotX, gy);
+          ctx.lineTo(plotX + plotSize, gy);
+          ctx.stroke();
+        }
+
+        // 2. Transformed sample cloud
+        const projectedX = [];
+        const projectedY = [];
+        if (state.layers.samples) {
+          ctx.fillStyle = frame.w > 0.5
+            ? 'rgba(52, 211, 153, 0.38)'
+            : 'rgba(96, 165, 250, 0.36)';
+          for (let i = 0; i < state.latentZ.length; i++) {
+            const z = state.latentZ[i];
+            const [wx, wy] = applySym(base.c, base.s, sL1, sL2, z[0], z[1]);
+            projectedX.push(wx);
+            projectedY.push(wy);
+            const [px, py] = worldToCanvas(layout, wx, wy);
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          for (let i = 0; i < state.latentZ.length; i++) {
+            const z = state.latentZ[i];
+            const [wx, wy] = applySym(base.c, base.s, sL1, sL2, z[0], z[1]);
+            projectedX.push(wx);
+            projectedY.push(wy);
+          }
+        }
+
+        // 3. Confidence ellipses (1σ, 2σ, 3σ)
+        if (state.layers.ellipses) {
+          const levels = [
+            { k: 3, fill: 'rgba(56, 189, 248, 0.04)', stroke: 'rgba(56, 189, 248, 0.25)', dash: [4, 4] },
+            { k: 2, fill: 'rgba(56, 189, 248, 0.07)', stroke: 'rgba(56, 189, 248, 0.45)', dash: [] },
+            { k: 1, fill: 'rgba(56, 189, 248, 0.12)', stroke: 'rgba(56, 189, 248, 0.88)', dash: [] }
+          ];
+          if (frame.w > 0.5) {
+            levels[0].fill = 'rgba(52, 211, 153, 0.04)';
+            levels[0].stroke = 'rgba(52, 211, 153, 0.28)';
+            levels[1].fill = 'rgba(52, 211, 153, 0.08)';
+            levels[1].stroke = 'rgba(52, 211, 153, 0.5)';
+            levels[2].fill = 'rgba(52, 211, 153, 0.14)';
+            levels[2].stroke = 'rgba(52, 211, 153, 0.9)';
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-base.theta); // canvas Y points downward
+
+          if (base.singular) {
+            // Collapsed 1D line segment along u1
+            const maxRx = 3 * sL1 * scale;
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-maxRx, 0);
+            ctx.lineTo(maxRx, 0);
+            ctx.stroke();
+
+            // Tick marks at 1σ, 2σ, 3σ
+            [1, 2, 3].forEach((k) => {
+              const rx = k * sL1 * scale;
+              ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+              ctx.lineWidth = 1.5;
+              [-rx, rx].forEach((tx) => {
+                ctx.beginPath();
+                ctx.moveTo(tx, -5);
+                ctx.lineTo(tx, 5);
+                ctx.stroke();
+              });
+            });
+          } else {
+            levels.forEach(({ k, fill, stroke, dash }) => {
+              const rx = Math.max(0.5, k * sL1 * scale);
+              const ry = Math.max(0.5, k * sL2 * scale);
+              ctx.beginPath();
+              ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+              ctx.fillStyle = fill;
+              ctx.fill();
+              ctx.setLineDash(dash);
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = k === 1 ? 2 : 1.3;
+              ctx.stroke();
+              ctx.setLineDash([]);
+            });
+
+            // Sigma labels along +u1
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+            ctx.font = '600 10.5px ui-monospace, monospace';
+            [1, 2, 3].forEach((k) => {
+              const rx = k * sL1 * scale;
+              if (rx > 18 && rx < plotSize * 0.48) {
+                ctx.fillText(k + 'σ', rx + 4, -4);
+              }
+            });
+          }
+          ctx.restore();
+        }
+
+        // 4. Eigenvector Principal Axes
+        if (state.layers.axes) {
+          // u1 * sqrt(l1)
+          const [e1x, e1y] = worldToCanvas(layout, base.c * sL1, base.s * sL1);
+          drawArrow(ctx, cx, cy, e1x, e1y, '#f59e0b', 2.4);
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '600 11.5px ui-monospace, monospace';
+          ctx.fillText('√λ₁u₁', e1x + (base.c >= 0 ? 6 : -40), e1y + (base.s >= 0 ? -6 : 14));
+
+          // u2 * sqrt(l2)
+          if (sL2 * scale > 3) {
+            const [e2x, e2y] = worldToCanvas(layout, -base.s * sL2, base.c * sL2);
+            drawArrow(ctx, cx, cy, e2x, e2y, '#2dd4bf', 2.4);
+            ctx.fillStyle = '#5eead4';
+            ctx.font = '600 11.5px ui-monospace, monospace';
+            ctx.fillText('√λ₂u₂', e2x + (-base.s >= 0 ? 6 : -40), e2y + (base.c >= 0 ? -6 : 14));
+          }
+        }
+
+        // 5. Probe Point P + Euclidean Circle + Mahalanobis Iso-Ellipse
+        if (state.layers.probe) {
+          const [ppx, ppy] = worldToCanvas(layout, probe.x, probe.y);
+
+          // Euclidean iso-circle through P
+          if (euc * scale > 2) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, euc * scale, 0, Math.PI * 2);
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          // Mahalanobis iso-ellipse through P
+          if (!base.singular && Number.isFinite(mah) && mah > 1e-4) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-base.theta);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, mah * sL1 * scale, mah * sL2 * scale, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Vector from origin to P
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(ppx, ppy);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Probe Handle (White glowing point)
+          const rOuter = state.draggingProbe || state.hoverProbe ? 13 : 10;
+          const glow = ctx.createRadialGradient(ppx, ppy, 2, ppx, ppy, rOuter + 6);
+          glow.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+          glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(ppx, ppy, rOuter + 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(ppx, ppy, 6.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          // Label P
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 12.5px ui-monospace, monospace';
+          const labelOffsetX = ppx > plotX + plotSize - 42 ? -22 : 11;
+          const labelOffsetY = ppy < plotY + 24 ? 16 : -10;
+          ctx.fillText('P', ppx + labelOffsetX, ppy + labelOffsetY);
+        }
+
+        ctx.restore(); // end main plot clip
+
+        // Main plot border
+        ctx.strokeStyle = '#24324a';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(plotX, plotY, plotSize, plotSize);
+
+        // Axis ticks and labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let k = -4; k <= 4; k += 2) {
+          const [gx] = worldToCanvas(layout, k, 0);
+          ctx.fillText(String(k), gx, plotY + plotSize + 6);
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.fillText('x₁', plotX + plotSize - 10, plotY + plotSize + 14);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        for (let k = -4; k <= 4; k += 2) {
+          const [, gy] = worldToCanvas(layout, 0, k);
+          ctx.fillText(String(k), plotX - 7, gy);
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.fillText('x₂', plotX - 10, plotY + 10);
+
+        // 6. Top Marginal Distribution p(x1)
+        const topX = plotX;
+        const topY = plotY - gap - marg;
+        drawMarginalTop(ctx, topX, topY, plotSize, marg, effS1, projectedX, frame.w > 0.5);
+
+        // 7. Right Marginal Distribution p(x2)
+        const rightX = plotX + plotSize + gap;
+        const rightY = plotY;
+        drawMarginalRight(ctx, rightX, rightY, marg, plotSize, effS2, projectedY, frame.w > 0.5);
+
+        // Corner mini info box (top-right intersection)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.strokeStyle = '#24324a';
+        ctx.lineWidth = 1;
+        ctx.fillRect(rightX, topY, marg, marg);
+        ctx.strokeRect(rightX, topY, marg, marg);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('边缘分布', rightX + marg / 2, topY + marg / 2 - 8);
+        ctx.fillStyle = frame.w > 0.5 ? '#34d399' : '#38bdf8';
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.fillText(frame.w > 0.5 ? 'N(0, 1)' : '不随 ρ 变', rightX + marg / 2, topY + marg / 2 + 9);
+
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const angle = Math.atan2(dy, dx);
+        const head = Math.min(10, Math.max(6, len * 0.22));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(angle) * (head * 0.6), y2 - Math.sin(angle) * (head * 0.6));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Fixed density scale so marginal heights accurately reflect σ and NEVER jump when dragging ρ
+      const MAX_DENSITY = 0.72;
+
+      function gaussianPDF(x, sigma) {
+        const s = Math.max(0.05, sigma);
+        return Math.exp(-0.5 * (x / s) * (x / s)) / (Math.sqrt(2 * Math.PI) * s);
+      }
+
+      function drawMarginalTop(ctx, x, y, w, h, sigma, samples, isWhitened) {
+        ctx.save();
+        ctx.fillStyle = '#0b111e';
+        ctx.fillRect(x, y, w, h);
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+
+        // Subtle histogram of x1 samples
+        const bins = 36;
+        const counts = new Array(bins).fill(0);
+        const binWidth = (2 * WORLD_RANGE) / bins;
+        for (let i = 0; i < samples.length; i++) {
+          const idx = Math.floor((samples[i] + WORLD_RANGE) / binWidth);
+          if (idx >= 0 && idx < bins) counts[idx]++;
+        }
+        ctx.fillStyle = isWhitened ? 'rgba(52, 211, 153, 0.16)' : 'rgba(96, 165, 250, 0.16)';
+        const pxBin = w / bins;
+        for (let b = 0; b < bins; b++) {
+          const density = counts[b] / (samples.length * binWidth);
+          const bh = Math.min(h - 4, (density / MAX_DENSITY) * (h - 8));
+          ctx.fillRect(x + b * pxBin + 0.5, y + h - bh, Math.max(1, pxBin - 1), bh);
+        }
+
+        // Exact Gaussian curve p(x1)
+        const strokeColor = isWhitened ? '#34d399' : '#38bdf8';
+        const fillColor = isWhitened ? 'rgba(52, 211, 153, 0.2)' : 'rgba(56, 189, 248, 0.2)';
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        const steps = 140;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wx = -WORLD_RANGE + t * 2 * WORLD_RANGE;
+          const p = gaussianPDF(wx, sigma);
+          const py = y + h - Math.min(h - 3, (p / MAX_DENSITY) * (h - 8));
+          ctx.lineTo(x + t * w, py);
+        }
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wx = -WORLD_RANGE + t * 2 * WORLD_RANGE;
+          const p = gaussianPDF(wx, sigma);
+          const py = y + h - Math.min(h - 3, (p / MAX_DENSITY) * (h - 8));
+          if (i === 0) ctx.moveTo(x + t * w, py);
+          else ctx.lineTo(x + t * w, py);
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`p(x₁) · σ₁=${sigma.toFixed(2)}`, x + 7, y + 6);
+
+        ctx.restore();
+        ctx.strokeStyle = '#24324a';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+      }
+
+      function drawMarginalRight(ctx, x, y, w, h, sigma, samples, isWhitened) {
+        ctx.save();
+        ctx.fillStyle = '#0b111e';
+        ctx.fillRect(x, y, w, h);
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+
+        // Subtle histogram of x2 samples
+        const bins = 36;
+        const counts = new Array(bins).fill(0);
+        const binWidth = (2 * WORLD_RANGE) / bins;
+        for (let i = 0; i < samples.length; i++) {
+          const idx = Math.floor((samples[i] + WORLD_RANGE) / binWidth);
+          if (idx >= 0 && idx < bins) counts[idx]++;
+        }
+        ctx.fillStyle = isWhitened ? 'rgba(52, 211, 153, 0.16)' : 'rgba(96, 165, 250, 0.16)';
+        const pxBin = h / bins;
+        for (let b = 0; b < bins; b++) {
+          const density = counts[b] / (samples.length * binWidth);
+          const bw = Math.min(w - 4, (density / MAX_DENSITY) * (w - 8));
+          // High y world coordinate is near top of canvas
+          const topOfBin = y + h - (b + 1) * pxBin;
+          ctx.fillRect(x, topOfBin + 0.5, bw, Math.max(1, pxBin - 1));
+        }
+
+        // Exact Gaussian curve p(x2)
+        const strokeColor = isWhitened ? '#34d399' : '#38bdf8';
+        const fillColor = isWhitened ? 'rgba(52, 211, 153, 0.2)' : 'rgba(56, 189, 248, 0.2)';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        const steps = 140;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wy = WORLD_RANGE - t * 2 * WORLD_RANGE;
+          const p = gaussianPDF(wy, sigma);
+          const px = x + Math.min(w - 3, (p / MAX_DENSITY) * (w - 8));
+          ctx.lineTo(px, y + t * h);
+        }
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wy = WORLD_RANGE - t * 2 * WORLD_RANGE;
+          const p = gaussianPDF(wy, sigma);
+          const px = x + Math.min(w - 3, (p / MAX_DENSITY) * (w - 8));
+          if (i === 0) ctx.moveTo(px, y + t * h);
+          else ctx.lineTo(px, y + t * h);
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Vertical label
+        ctx.save();
+        ctx.translate(x + w - 7, y + 7);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`p(x₂) · σ₂=${sigma.toFixed(2)}`, 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+        ctx.strokeStyle = '#24324a';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+      }
+
+      // ---------- UI Readout Sync ----------
+      function updateReadouts() {
+        const frame = getCurrentFrame();
+        const { base, w, effL1, effL2, sL1, sL2, m00, m01, m11, probe, euc, mah } = frame;
+
+        s1Val.textContent = state.sigma1.toFixed(2);
+        s2Val.textContent = state.sigma2.toFixed(2);
+        rhoVal.textContent = (state.rho >= 0 ? '+' : '') + state.rho.toFixed(2);
+        var1Text.textContent = base.v1.toFixed(2);
+        var2Text.textContent = base.v2.toFixed(2);
+        covText.textContent = (base.cov >= 0 ? '+' : '') + base.cov.toFixed(2);
+
+        // Matrix entries
+        matrixLabel.innerHTML = w > 0.01
+          ? `<strong>Σ<sub>w</sub></strong> =`
+          : `<strong>Σ</strong> =`;
+        const cleanZero = (v) => Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2);
+        m00El.textContent = cleanZero(m00);
+        m01El.textContent = cleanZero(m01);
+        m10El.textContent = cleanZero(m01);
+        m11El.textContent = cleanZero(m11);
+
+        // Eigenvalues & invariants
+        const trace = effL1 + effL2;
+        const det = effL1 * effL2;
+        const area = Math.PI * Math.sqrt(Math.max(0, det));
+        const deg = (base.theta * 180) / Math.PI;
+        const cond = effL2 < 1e-9 ? Infinity : effL1 / effL2;
+
+        l1Val.textContent = effL1.toFixed(3);
+        l1Sub.textContent = `√λ₁ = ${sL1.toFixed(2)} · θ = ${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+        l2Val.textContent = effL2 < 0.001 && effL2 > 0 ? effL2.toExponential(1) : effL2.toFixed(3);
+        l2Sub.textContent = `√λ₂ = ${sL2.toFixed(2)}`;
+        traceVal.textContent = trace.toFixed(2);
+        condSub.textContent = Number.isFinite(cond)
+          ? (cond > 999 ? `条件数 κ = ${cond.toExponential(1)}` : `条件数 κ = ${cond.toFixed(1)}`)
+          : '条件数 κ = ∞ (不可逆)';
+        detVal.textContent = det < 0.001 && det > 0 ? det.toExponential(1) : det.toFixed(3);
+        areaSub.textContent = `1σ 面积 π√det = ${area.toFixed(2)}`;
+
+        const isNearSingular = !base.singular && w < 0.5 && (Math.abs(state.rho) >= 0.96 || cond >= 60);
+        l2Cell.classList.toggle('danger', base.singular || isNearSingular);
+        detCell.classList.toggle('danger', base.singular || isNearSingular);
+        rankBadge.textContent = base.singular ? 'rank = 1 (秩亏)' : 'rank = 2 (满秩)';
+        rankBadge.style.color = base.singular ? '#f43f5e' : '#94a3b8';
+
+        // Regime badge
+        regimeBadge.className = 'regime-badge';
+        if (w > 0.95) {
+          regimeBadge.classList.add('whitened');
+          regimeText.textContent = '已白化 · 标准各向同性球 (Σ = I)';
+        } else if (w > 0.02) {
+          regimeBadge.classList.add('whitened');
+          regimeText.textContent = '正在执行白化变换 Σ⁻¹/² …';
+        } else if (base.singular) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = '奇异 / 秩亏坍缩 (λ₂ = 0，不可逆)';
+        } else if (isNearSingular) {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = '近奇异病态 (λ₂ → 0，面积坍缩)';
+        } else if (Math.abs(state.rho) < 0.005 && Math.abs(state.sigma1 - state.sigma2) < 0.02) {
+          regimeText.textContent = '各向同性 · 标准圆 (σ²I)';
+        } else if (Math.abs(state.rho) < 0.005) {
+          regimeText.textContent = '对角阵 · 坐标轴对齐椭圆';
+        } else {
+          regimeText.textContent = '倾斜满秩椭圆 (线性相关)';
+        }
+
+        // Probe distances
+        probeCoordsEl.textContent = `P = (${probe.x.toFixed(2)}, ${probe.y.toFixed(2)})`;
+        eucValEl.textContent = euc.toFixed(2);
+        mahValEl.textContent = Number.isFinite(mah) ? mah.toFixed(2) : '∞';
+
+        const barMax = 6.0;
+        eucBarEl.style.width = `${Math.min(100, (euc / barMax) * 100)}%`;
+        mahBarEl.style.width = Number.isFinite(mah)
+          ? `${Math.min(100, (mah / barMax) * 100)}%`
+          : '100%';
+
+        if (w > 0.95) {
+          probeInsightEl.innerHTML =
+            `<strong>白化空间中 Σ = I：</strong>欧氏等距圆与马氏等距椭圆<strong>完全重合</strong>（‖P‖₂ = d_M = ${euc.toFixed(2)}）。马氏距离本质上就是“先白化、再算欧氏距离”。`;
+        } else if (base.singular) {
+          probeInsightEl.innerHTML = Number.isFinite(mah)
+            ? `<strong>点 P 恰好落在退化直线上：</strong>沿主轴的标准化偏离为 ${mah.toFixed(2)}σ。`
+            : `<strong>矩阵奇异不可逆：</strong>点 P 偏离了一维子空间，在正交方向上方差 λ₂ = 0，因此马氏距离 <strong>d_M = ∞</strong>。`;
+        } else if (euc < 0.05) {
+          probeInsightEl.innerHTML = `点 <strong>P</strong> 位于分布均值中心附近，两种距离均接近 0。`;
+        } else {
+          const ratio = mah / Math.max(1e-6, euc);
+          if (ratio > 1.35) {
+            probeInsightEl.innerHTML =
+              `<strong>沿低方差短轴偏离：</strong>马氏距离是欧氏距离的 <strong>${ratio.toFixed(2)}×</strong>。虽然 ‖P‖₂ 仅 ${euc.toFixed(2)}，但按分布形状已是 <strong>${mah.toFixed(2)}σ</strong> 的罕见偏离。`;
+          } else if (ratio < 0.78) {
+            probeInsightEl.innerHTML =
+              `<strong>沿高方差主轴偏离：</strong>马氏距离仅为欧氏距离的 <strong>${ratio.toFixed(2)}×</strong>。尽管 ‖P‖₂ 达 ${euc.toFixed(2)}，但处于高方差方向，仅相当于 <strong>${mah.toFixed(2)}σ</strong>。`;
+          } else {
+            probeInsightEl.innerHTML =
+              `当前位置欧氏距离（${euc.toFixed(2)}）与马氏距离（${mah.toFixed(2)}）较为接近；试着把 <strong>P</strong> 拖到椭圆长轴或短轴方向，或点击「一键白化」。`;
+          }
+        }
+
+        // Update whiten button text
+        if (state.whitenedTarget === 1) {
+          whitenBtn.classList.add('active');
+          whitenBtn.textContent = '↺ 还原原始分布 (Σ¹/²)';
+        } else {
+          whitenBtn.classList.remove('active');
+          whitenBtn.textContent = '✦ 一键白化 (Σ⁻¹/²)';
+        }
+      }
+
+      function renderAll() {
+        draw();
+        updateReadouts();
+      }
+
+      // ---------- Animation Loop for Whitening ----------
+      function animateWhitening(target) {
+        if (target === 1) {
+          const base = computeBaseEigen(state.sigma1, state.sigma2, state.rho);
+          if (base.singular) {
+            whitenAlert.classList.add('show');
+            return;
+          }
+        }
+        whitenAlert.classList.remove('show');
+        state.whitenedTarget = target;
+        state.animFrom = state.w;
+        state.animTo = target;
+        state.animStartTime = performance.now();
+        if (!state.animating) {
+          state.animating = true;
+          requestAnimationFrame(stepAnimation);
+        }
+      }
+
+      function stepAnimation(now) {
+        const duration = 620;
+        const t = Math.min(1, (now - state.animStartTime) / duration);
+        // Smooth cubic ease-in-out
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        state.w = state.animFrom + (state.animTo - state.animFrom) * eased;
+        renderAll();
+        if (t < 1) {
+          requestAnimationFrame(stepAnimation);
+        } else {
+          state.w = state.animTo;
+          state.animating = false;
+          renderAll();
+        }
+      }
+
+      // ---------- Pointer Interaction for Probe Point P ----------
+      function getPointerCanvasPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return [e.clientX - rect.left, e.clientY - rect.top];
+      }
+
+      function isNearProbe(mx, my) {
+        if (!state.layers.probe) return false;
+        const rect = canvas.getBoundingClientRect();
+        const layout = getLayout(rect.width, rect.height);
+        const frame = getCurrentFrame();
+        const [ppx, ppy] = worldToCanvas(layout, frame.probe.x, frame.probe.y);
+        return Math.hypot(mx - ppx, my - ppy) <= 18;
+      }
+
+      function updateProbeFromCanvas(mx, my) {
+        const rect = canvas.getBoundingClientRect();
+        const layout = getLayout(rect.width, rect.height);
+        const [wx, wy] = canvasToWorld(layout, mx, my);
+        const clampedX = Math.max(-WORLD_RANGE + 0.15, Math.min(WORLD_RANGE - 0.15, wx));
+        const clampedY = Math.max(-WORLD_RANGE + 0.15, Math.min(WORLD_RANGE - 0.15, wy));
+
+        const base = computeBaseEigen(state.sigma1, state.sigma2, state.rho);
+        if (!base.singular && state.w > 0) {
+          // Map displayed point back into data space via U Lambda^(w/2) U^T
+          const fwd1 = Math.pow(base.l1, state.w / 2);
+          const fwd2 = Math.pow(base.l2, state.w / 2);
+          const [dx, dy] = applySym(base.c, base.s, fwd1, fwd2, clampedX, clampedY);
+          state.probeData.x = dx;
+          state.probeData.y = dy;
+        } else {
+          state.probeData.x = clampedX;
+          state.probeData.y = clampedY;
+        }
+        renderAll();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const [mx, my] = getPointerCanvasPos(e);
+        const rect = canvas.getBoundingClientRect();
+        const layout = getLayout(rect.width, rect.height);
+        const inPlot = mx >= layout.plotX && mx <= layout.plotX + layout.plotSize &&
+                       my >= layout.plotY && my <= layout.plotY + layout.plotSize;
+        if (!inPlot || !state.layers.probe) return;
+
+        // Allow either dragging P directly or clicking anywhere in plot to relocate P
+        state.draggingProbe = true;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        updateProbeFromCanvas(mx, my);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const [mx, my] = getPointerCanvasPos(e);
+        if (state.draggingProbe) {
+          updateProbeFromCanvas(mx, my);
+          return;
+        }
+        const near = isNearProbe(mx, my);
+        if (near !== state.hoverProbe) {
+          state.hoverProbe = near;
+          canvas.style.cursor = near ? 'grab' : 'crosshair';
+          draw();
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.draggingProbe) return;
+        state.draggingProbe = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = state.hoverProbe ? 'grab' : 'crosshair';
+        draw();
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // ---------- Controls Wiring ----------
+      function exitWhiteningIfNeeded() {
+        whitenAlert.classList.remove('show');
+        if (state.whitenedTarget === 1 || state.w > 0) {
+          state.whitenedTarget = 0;
+          state.w = 0;
+          state.animating = false;
+        }
+      }
+
+      s1Input.addEventListener('input', () => {
+        exitWhiteningIfNeeded();
+        state.sigma1 = parseFloat(s1Input.value);
+        renderAll();
+      });
+
+      s2Input.addEventListener('input', () => {
+        exitWhiteningIfNeeded();
+        state.sigma2 = parseFloat(s2Input.value);
+        renderAll();
+      });
+
+      rhoInput.addEventListener('input', () => {
+        exitWhiteningIfNeeded();
+        state.rho = parseFloat(rhoInput.value);
+        renderAll();
+      });
+
+      function setSigmaLock(locked) {
+        state.sigmaLocked = locked;
+        s1Input.disabled = locked;
+        s2Input.disabled = locked;
+        lockSigmaBtn.classList.toggle('locked', locked);
+        lockIcon.textContent = locked ? '🔒' : '🔓';
+        lockLabel.textContent = locked ? '已锁定 σ₁, σ₂' : '锁定 σ₁, σ₂';
+      }
+
+      lockSigmaBtn.addEventListener('click', () => {
+        setSigmaLock(!state.sigmaLocked);
+      });
+
+      whitenBtn.addEventListener('click', () => {
+        animateWhitening(state.whitenedTarget === 1 ? 0 : 1);
+      });
+
+      resampleBtn.addEventListener('click', () => {
+        state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+        generateLatentSamples(state.seed);
+        renderAll();
+      });
+
+      function applyParams(s1, s2, rho, probe) {
+        exitWhiteningIfNeeded();
+        state.sigma1 = s1;
+        state.sigma2 = s2;
+        state.rho = rho;
+        s1Input.value = s1.toFixed(2);
+        s2Input.value = s2.toFixed(2);
+        rhoInput.value = rho.toFixed(2);
+        if (probe) {
+          state.probeData = { ...probe };
+        }
+        renderAll();
+      }
+
+      resetBtn.addEventListener('click', () => {
+        setSigmaLock(false);
+        applyParams(DEFAULTS.sigma1, DEFAULTS.sigma2, DEFAULTS.rho, DEFAULTS.probe);
+      });
+
+      const PRESETS = {
+        iso:      [1.5, 1.5,  0.00],
+        diag:     [2.3, 0.85, 0.00],
+        pos:      [2.0, 1.35, 0.82],
+        neg:      [1.9, 1.50, -0.85],
+        near:     [2.0, 1.50, 0.99],
+        singular: [2.0, 1.50, 1.00]
+      };
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          const [s1, s2, r] = PRESETS[key];
+          setSigmaLock(false);
+          applyParams(s1, s2, r);
+        });
+      });
+
+      // Layer toggles
+      document.querySelectorAll('.chip-toggle').forEach((chip) => {
+        const layer = chip.dataset.layer;
+        const cb = chip.querySelector('input');
+        cb.addEventListener('change', () => {
+          state.layers[layer] = cb.checked;
+          chip.classList.toggle('active', cb.checked);
+          draw();
+        });
+      });
+
+      // Guided Experiment Buttons
+      document.getElementById('expMarginal').addEventListener('click', () => {
+        applyParams(1.9, 1.4, 0.0, { x: 1.5, y: 1.2 });
+        setSigmaLock(true);
+        rhoInput.focus();
+      });
+
+      document.getElementById('expSingular').addEventListener('click', () => {
+        setSigmaLock(false);
+        applyParams(2.0, 1.5, 0.99, { x: 1.2, y: -0.9 });
+      });
+
+      document.getElementById('expWhiten').addEventListener('click', () => {
+        setSigmaLock(false);
+        applyParams(2.1, 1.25, 0.82, { x: 1.45, y: -1.15 });
+        setTimeout(() => animateWhitening(1), 180);
+      });
+
+      // Responsive Resize
+      const ro = new ResizeObserver(() => draw());
+      ro.observe(canvas.parentElement);
+
+      // Auto-resolve GitHub repository links when hosted on *.github.io/<repo>/
+      (() => {
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          const user = m[1];
+          const segs = window.location.pathname.split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
+          const baseRepo = `https://github.com/${user}/${repo}`;
+          const readmeEl = document.getElementById('readmeLink');
+          const atlasEl = document.getElementById('atlasLink');
+          if (readmeEl) readmeEl.href = `${baseRepo}/blob/main/concepts/covariance-matrix/README.md`;
+          if (atlasEl) atlasEl.href = baseRepo;
+        }
+      })();
+
+      // Init
+      generateLatentSamples(state.seed);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
