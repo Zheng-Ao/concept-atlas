@@ -16,6 +16,7 @@
 | 概念 | 一句话直觉 | 状态 | 交互实验 |
 | :--- | :--- | :---: | :---: |
 | [协方差矩阵 (Covariance Matrix)](./concepts/covariance-matrix/README.md) | 高维数据的“超椭球骨架”与局部距离标尺 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/covariance-matrix/) |
+| [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 变量替换的局部密度缩放因子 $p_Y = p_X / \lvert\det J\rvert$，连续时间下化为瞬时散度 $-\nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
 | 精度矩阵 (Precision Matrix) | 逆协方差矩阵，用零元素直接刻画条件独立性 | 计划中 | — |
 | 马氏距离 (Mahalanobis Distance) | 扣除尺度与相关性之后的“数据自适应欧氏距离” | 计划中 | — |
 
@@ -25,6 +26,12 @@
 | :--- | :--- | :---: | :---: |
 | [协方差矩阵 (Covariance Matrix)](./concepts/covariance-matrix/README.md) | 对称半正定算子：将标准球拉伸并旋转为数据椭球 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/covariance-matrix/) |
 | 白化 (Whitening / ZCA & PCA) | 乘以 $\Sigma^{-1/2}$，把倾斜拉长的椭球压回各向同性球 | 计划中 | — |
+
+### 多元微积分、微分几何与动力系统
+
+| 概念 | 一句话直觉 | 状态 | 交互实验 |
+| :--- | :--- | :---: | :---: |
+| [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 局部有向微元体积缩放比 $\det J$；连续流中退化为瞬时膨胀率 $\operatorname{tr}(J_v) = \nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
 
 ---
 

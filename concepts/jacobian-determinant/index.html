@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅可比行列式与散度实时实验室 · Concept Atlas</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --border: #24324a;
+      --border-strong: #334768;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f59e0b;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --danger: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb span.sep { color: var(--text-dim); }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    h1 .sym {
+      color: var(--accent);
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.7);
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(11, 16, 27, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .mode-tab.active.flow-tab {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .formula-pill {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(21, 30, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .formula-pill strong { color: var(--accent); }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(350px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(21, 30, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Stage Card */
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .regime-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .regime-badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    .regime-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .regime-badge.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: var(--danger);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip-toggle input { display: none; }
+
+    .chip-toggle .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .chip-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1c283d;
+    }
+
+    .chip-toggle.active .swatch { opacity: 1; }
+
+    /* Dual Canvas (Discrete Mode) */
+    .dual-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .dual-stage { grid-template-columns: 1fr; }
+    }
+
+    .canvas-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .canvas-panel.flow-stage {
+      aspect-ratio: 1.15 / 1;
+      max-height: 600px;
+    }
+
+    .canvas-panel canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-tag {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(9, 14, 24, 0.82);
+      border: 1px solid rgba(51, 71, 104, 0.65);
+      padding: 3px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-tag span { color: var(--accent); font-family: var(--mono); }
+
+    .canvas-hint {
+      position: absolute;
+      left: 10px;
+      bottom: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.8);
+      border: 1px solid rgba(51, 71, 104, 0.55);
+      padding: 3px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint strong { color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Experiments Row */
+    .experiments {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .experiments { grid-template-columns: 1fr; }
+    }
+
+    .exp-btn {
+      text-align: left;
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .exp-btn .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .exp-btn .exp-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel { padding: 15px 16px; }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .preset-btn .p-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .preset-btn.active {
+      color: #ffffff;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .preset-btn.active .p-sub { color: #bae6fd; }
+
+    .control-group { margin-bottom: 11px; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      min-width: 56px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2c44;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-primary.green {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    /* Integrator Toggle */
+    .seg-small {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: rgba(9, 14, 24, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-top: 8px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      color: #ffffff;
+      background: #1e293b;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .seg-btn.active.warn {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Matrix & Metrics */
+    .matrix-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
+    }
+
+    .matrix-lhs {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 17px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .matrix-lhs strong { color: var(--accent); font-weight: 600; }
+
+    .matrix-bracket {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(72px, 1fr));
+      gap: 6px 14px;
+      padding: 5px 14px;
+      border-left: 2px solid var(--text-muted);
+      border-right: 2px solid var(--text-muted);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .matrix-bracket .c1 { color: var(--gold); font-weight: 700; }
+    .matrix-bracket .c2 { color: var(--teal); font-weight: 700; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-cell {
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-cell .k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-cell .v {
+      font-family: var(--mono);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .metric-cell .sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .metric-cell.accent .v { color: var(--accent); }
+    .metric-cell.green .v { color: var(--green); }
+    .metric-cell.rose .v { color: var(--rose); }
+    .metric-cell.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .metric-cell.danger .v { color: var(--danger); }
+
+    .insight-box {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.48;
+    }
+
+    .insight-box strong { color: var(--text); }
+
+    /* Sparkline Canvas */
+    .spark-wrap {
+      width: 100%;
+      height: 124px;
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .spark-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .coord-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="breadcrumb">
+          <span>Concept Atlas</span>
+          <span class="sep">/</span>
+          <span>Interactive Lab</span>
+        </div>
+        <h1>雅可比行列式与散度 <span class="sym">det J &amp; ∇·v</span></h1>
+        <p class="subtitle">局部微元体积缩放 · 概率密度反比法则 · 连续时间流与 Liouville 演化</p>
+      </div>
+      <div class="header-actions">
+        <a id="readmeLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas/blob/main/concepts/jacobian-determinant/README.md" target="_blank" rel="noopener">查看概念笔记 README</a>
+        <a id="atlasLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener">返回 Concept Atlas 总图</a>
+      </div>
+    </header>
+
+    <!-- Mode Switch Bar -->
+    <div class="mode-bar">
+      <div class="mode-tabs" role="tablist">
+        <button id="tabDiscrete" class="mode-tab active" type="button">⊞ 离散映射 · 雅可比行列式 det J</button>
+        <button id="tabFlow" class="mode-tab flow-tab" type="button">∿ 连续时间流 · 散度 ∇·v</button>
+      </div>
+      <div id="formulaPill" class="formula-pill">
+        <strong>dV_y = |det J_f(x)| dV_x</strong> &nbsp;·&nbsp; p_Y(y) = p_X(x) / |det J_f(x)|
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Left: Visualization Stage -->
+      <section class="card stage-card">
+        <div class="stage-topbar">
+          <div id="regimeBadge" class="regime-badge">
+            <span class="dot"></span>
+            <span id="regimeText">保向扩张 (det J &gt; 1)</span>
+          </div>
+          <div class="layer-toggles">
+            <label class="chip-toggle active" data-layer="heatmap">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#38bdf8"></span>体积/散度热图
+            </label>
+            <label class="chip-toggle active" data-layer="particles">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#93c5fd"></span>粒子密度云
+            </label>
+            <label class="chip-toggle active" data-layer="gridOrVec">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#64748b"></span><span id="gridLayerLabel">坐标网格</span>
+            </label>
+            <label class="chip-toggle active" data-layer="cell">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#f59e0b"></span>局部微元与基向量
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode A: Dual Linked Canvases -->
+        <div id="discreteStage" class="dual-stage">
+          <div class="canvas-panel">
+            <canvas id="canvasX"></canvas>
+            <div class="canvas-tag">输入空间 <span>X</span></div>
+            <div class="canvas-hint">拖动白色探针点 <strong>P</strong> 移动局部微元</div>
+          </div>
+          <div class="canvas-panel">
+            <canvas id="canvasY"></canvas>
+            <div class="canvas-tag">映射空间 <span>Y = f(X)</span></div>
+            <div class="canvas-hint">实线为局部线性平行四边形 <strong>J(P)·□</strong></div>
+          </div>
+        </div>
+
+        <!-- Mode B: Single Continuous Flow Canvas -->
+        <div id="flowStage" class="canvas-panel flow-stage hidden">
+          <canvas id="canvasFlow"></canvas>
+          <div class="canvas-tag">连续流相空间 <span>ẋ = v(x)</span> · t = <span id="canvasTimeLabel">0.00</span></div>
+          <div class="canvas-hint">拖动起点 <strong>P₀</strong>（虚线圆）并播放流动，观察面积演化</div>
+        </div>
+
+        <div id="legendDiscrete" class="legend-inline">
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(52,211,153,0.55)"></span>扩张 |det J| &gt; 1（密度下降）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(251,113,133,0.55)"></span>压缩 |det J| &lt; 1（密度上升）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(167,139,250,0.65)"></span>定向翻转 det J &lt; 0</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>J·e₁</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#2dd4bf"></span>J·e₂</span>
+        </div>
+
+        <div id="legendFlow" class="legend-inline hidden">
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(56,189,248,0.55)"></span>正散度 ∇·v &gt; 0（膨胀/源）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(251,113,133,0.55)"></span>负散度 ∇·v &lt; 0（收缩/汇）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>随流变形微元边界</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>演化的切基 J(t)e₁, J(t)e₂</span>
+        </div>
+
+        <!-- Guided Experiments -->
+        <div class="experiments">
+          <button class="exp-btn" id="expFold" type="button">
+            <span class="exp-tag">实验 1 · 跨越折叠奇点</span>
+            <span class="exp-desc">在二次折叠中向右/向左拖动 P，直击 det J 经过 0 并发生手性翻转。</span>
+          </button>
+          <button class="exp-btn" id="expSaddle" type="button">
+            <span class="exp-tag">实验 2 · 无散剧烈拉伸</span>
+            <span class="exp-desc">在双曲鞍点流 (x, -y) 中播放流动：图形压成细丝，但面积始终 1.000×。</span>
+          </button>
+          <button class="exp-btn" id="expEuler" type="button">
+            <span class="exp-tag">实验 3 · 欧拉步长面积爆炸</span>
+            <span class="exp-desc">在无散纯旋转流中启用大步长显式欧拉，亲眼看面积按 (1+h²) 虚假膨胀。</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <!-- Discrete Controls -->
+        <section id="discreteControls" class="card panel">
+          <div class="panel-title">
+            <span>映射函数 y = f(x)</span>
+            <span class="coord-pill" id="mapExprPill">波纹扭曲</span>
+          </div>
+
+          <div class="preset-grid" id="mapPresetGrid">
+            <button class="preset-btn active" data-map="wave" type="button">
+              <span>波纹非线性扭曲</span>
+              <span class="p-sub">(x+k sin y, y+k cos x)</span>
+            </button>
+            <button class="preset-btn" data-map="shear" type="button">
+              <span>保面积非线性剪切</span>
+              <span class="p-sub">det J ≡ 1 处处保面积</span>
+            </button>
+            <button class="preset-btn" data-map="fold" type="button">
+              <span>二次折叠 (镜像)</span>
+              <span class="p-sub">det J ∝ x · 跨过 0 翻转</span>
+            </button>
+            <button class="preset-btn" data-map="pinch" type="button">
+              <span>径向扩张 / 压缩</span>
+              <span class="p-sub">局部密度稀释与聚集</span>
+            </button>
+            <button class="preset-btn" data-map="polar" type="button">
+              <span>极坐标展开</span>
+              <span class="p-sub">(r,θ)→(r cos θ, r sin θ)</span>
+            </button>
+            <button class="preset-btn" data-map="linear" type="button">
+              <span>全局线性变换 Ax</span>
+              <span class="p-sub">常值雅可比行列式</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="mapStrength">形变强度参数 <strong>k</strong></label>
+              <span class="control-val" id="mapStrengthVal">0.95</span>
+            </div>
+            <input id="mapStrength" type="range" min="-1.6" max="1.6" step="0.05" value="0.95" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="morphSlider">映射插值进度 <strong>α</strong> (X → f(X))</label>
+              <span class="control-val" id="morphVal">1.00</span>
+            </div>
+            <input id="morphSlider" type="range" min="0" max="1" step="0.01" value="1.00" />
+          </div>
+
+          <div class="action-row">
+            <button id="morphAnimBtn" class="btn btn-primary" type="button">▶ 播放形变插值 (0 → 1)</button>
+            <button id="resetDiscreteBtn" class="btn" type="button">重置</button>
+          </div>
+        </section>
+
+        <!-- Continuous Flow Controls -->
+        <section id="flowControls" class="card panel hidden">
+          <div class="panel-title">
+            <span>速度场 ẋ = v(x)</span>
+            <span class="coord-pill" id="flowExprPill">可变散度漩涡</span>
+          </div>
+
+          <div class="preset-grid" id="flowPresetGrid">
+            <button class="preset-btn active" data-flow="vortex" type="button">
+              <span>非线性可变散度漩涡</span>
+              <span class="p-sub">∇·v 随位置正负交替</span>
+            </button>
+            <button class="preset-btn" data-flow="source" type="button">
+              <span>均匀源 / 汇流</span>
+              <span class="p-sub">v = c(x, y) · 指数缩放</span>
+            </button>
+            <button class="preset-btn" data-flow="rotation" type="button">
+              <span>纯旋转不可压缩流</span>
+              <span class="p-sub">v = k(-y, x) · ∇·v ≡ 0</span>
+            </button>
+            <button class="preset-btn" data-flow="saddle" type="button">
+              <span>双曲鞍点无散流</span>
+              <span class="p-sub">v = c(x, -y) · ∇·v ≡ 0</span>
+            </button>
+            <button class="preset-btn" data-flow="cnf" type="button">
+              <span>高斯汇聚流 (CNF)</span>
+              <span class="p-sub">拉向中心 · log p 抬升</span>
+            </button>
+            <button class="preset-btn" data-flow="point" type="button">
+              <span>辐射点源陷阱</span>
+              <span class="p-sub">v ∝ r̂/r · 核外 ∇·v ≈ 0</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="flowStrength">场强参数 <strong>k</strong></label>
+              <span class="control-val" id="flowStrengthVal">1.00</span>
+            </div>
+            <input id="flowStrength" type="range" min="-1.5" max="1.5" step="0.05" value="1.00" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="timeSlider">演化时间 <strong>t</strong></label>
+              <span class="control-val" id="timeVal">0.00</span>
+            </div>
+            <input id="timeSlider" type="range" min="0" max="3.0" step="0.01" value="0.00" />
+          </div>
+
+          <div class="action-row">
+            <button id="playFlowBtn" class="btn btn-primary green" type="button">▶ 播放流动</button>
+            <button id="resetFlowBtn" class="btn" type="button">重置 t=0</button>
+          </div>
+
+          <div class="seg-small">
+            <button id="intRk4Btn" class="seg-btn active" type="button">RK4 精确积分</button>
+            <button id="intEulerBtn" class="seg-btn" type="button">显式欧拉 (h=0.22)</button>
+          </div>
+        </section>
+
+        <!-- Discrete Telemetry -->
+        <section id="discreteTelemetry" class="card panel">
+          <div class="panel-title">
+            <span>探针处局部雅可比矩阵 J_f(P)</span>
+            <span class="coord-pill" id="probeDiscreteCoords">P = (0.70, 0.45)</span>
+          </div>
+
+          <div class="matrix-box">
+            <div class="matrix-lhs"><strong>J<sub>f</sub>(P)</strong> =</div>
+            <div class="matrix-bracket">
+              <span class="c1" id="j00">1.00</span>
+              <span class="c2" id="j01">0.85</span>
+              <span class="c1" id="j10">-0.61</span>
+              <span class="c2" id="j11">1.00</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell accent" id="detCell">
+              <div class="k"><span>有向行列式 det J</span><span>符号=手性</span></div>
+              <div class="v" id="detVal">+1.52</div>
+              <div class="sub" id="areaCompareSub">实测微元面积比 1.52×</div>
+            </div>
+            <div class="metric-cell rose" id="densityCell">
+              <div class="k"><span>密度倍率 p_Y / p_X</span><span>1 / |det J|</span></div>
+              <div class="v" id="densityVal">0.66×</div>
+              <div class="sub" id="logDetSub">log|det J| = +0.42</div>
+            </div>
+            <div class="metric-cell">
+              <div class="k"><span>奇异值 σ₁, σ₂</span><span>|det J| = σ₁σ₂</span></div>
+              <div class="v" id="svdVal">1.68, 0.90</div>
+              <div class="sub" id="svdSub">最大拉伸 / 压缩轴比 1.9</div>
+            </div>
+            <div class="metric-cell">
+              <div class="k"><span>映射落点 f(P)</span><span>定向状态</span></div>
+              <div class="v" id="mappedCoords">(1.1, 1.2)</div>
+              <div class="sub" id="orientSub">逆时针 · 保持定向</div>
+            </div>
+          </div>
+
+          <div class="insight-box" id="discreteInsight">
+            局部正方形微元被拉伸为平行四边形，面积变为原来的 <strong>1.52 倍</strong>，因此概率密度按反比降至 <strong>0.66 倍</strong>。
+          </div>
+        </section>
+
+        <!-- Continuous Flow Telemetry -->
+        <section id="flowTelemetry" class="card panel hidden">
+          <div class="panel-title">
+            <span>瞬时散度与 Liouville 积分验证</span>
+            <span class="coord-pill" id="probeFlowCoords">x(t) = (0.80, 0.70)</span>
+          </div>
+
+          <div class="matrix-box">
+            <div class="matrix-lhs"><strong>J<sub>v</sub>(x)</strong> =</div>
+            <div class="matrix-bracket">
+              <span class="c1" id="jv00">+0.31</span>
+              <span class="c2" id="jv01">-0.85</span>
+              <span class="c1" id="jv10">+0.85</span>
+              <span class="c2" id="jv11">+0.29</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell accent" id="divCell">
+              <div class="k"><span>当前散度 ∇·v(x)</span><span>tr(J_v)</span></div>
+              <div class="v" id="divVal">+0.60</div>
+              <div class="sub" id="divPartsSub">∂v₁/∂x₁ + ∂v₂/∂x₂</div>
+            </div>
+            <div class="metric-cell green" id="liouvilleCell">
+              <div class="k"><span>exp(∫ ∇·v dt)</span><span>Liouville 理论</span></div>
+              <div class="v" id="liouvilleVal">1.000×</div>
+              <div class="sub" id="logDetFlowSub">∫ ∇·v dt = +0.000</div>
+            </div>
+            <div class="metric-cell" id="empAreaCell">
+              <div class="k"><span>实测闭环面积比</span><span>A(t) / A(0)</span></div>
+              <div class="v" id="empAreaVal">1.000×</div>
+              <div class="sub" id="varDetSub">变分 |det J(t)| = 1.000×</div>
+            </div>
+            <div class="metric-cell rose">
+              <div class="k"><span>对数密度变化 Δlog p</span><span>−∫ ∇·v dt</span></div>
+              <div class="v" id="logProbVal">+0.000</div>
+              <div class="sub" id="probRatioSub">p_t / p_0 = 1.000×</div>
+            </div>
+          </div>
+
+          <div class="spark-wrap">
+            <canvas id="sparkCanvas"></canvas>
+          </div>
+
+          <div class="insight-box" id="flowInsight">
+            播放流动后，可实时对照 <strong>实测多边形面积比 A(t)/A(0)</strong> 与 <strong>exp(∫ ∇·v dt)</strong>：两者在 RK4 下精确吻合。
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- DOM Refs ----------
+      const tabDiscrete = document.getElementById('tabDiscrete');
+      const tabFlow = document.getElementById('tabFlow');
+      const formulaPill = document.getElementById('formulaPill');
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeText = document.getElementById('regimeText');
+      const gridLayerLabel = document.getElementById('gridLayerLabel');
+
+      const discreteStage = document.getElementById('discreteStage');
+      const flowStage = document.getElementById('flowStage');
+      const legendDiscrete = document.getElementById('legendDiscrete');
+      const legendFlow = document.getElementById('legendFlow');
+
+      const discreteControls = document.getElementById('discreteControls');
+      const flowControls = document.getElementById('flowControls');
+      const discreteTelemetry = document.getElementById('discreteTelemetry');
+      const flowTelemetry = document.getElementById('flowTelemetry');
+
+      const canvasX = document.getElementById('canvasX');
+      const canvasY = document.getElementById('canvasY');
+      const canvasFlow = document.getElementById('canvasFlow');
+      const sparkCanvas = document.getElementById('sparkCanvas');
+
+      const mapStrengthInput = document.getElementById('mapStrength');
+      const mapStrengthVal = document.getElementById('mapStrengthVal');
+      const morphSlider = document.getElementById('morphSlider');
+      const morphVal = document.getElementById('morphVal');
+      const morphAnimBtn = document.getElementById('morphAnimBtn');
+      const resetDiscreteBtn = document.getElementById('resetDiscreteBtn');
+      const mapExprPill = document.getElementById('mapExprPill');
+
+      const flowStrengthInput = document.getElementById('flowStrength');
+      const flowStrengthVal = document.getElementById('flowStrengthVal');
+      const timeSlider = document.getElementById('timeSlider');
+      const timeVal = document.getElementById('timeVal');
+      const canvasTimeLabel = document.getElementById('canvasTimeLabel');
+      const playFlowBtn = document.getElementById('playFlowBtn');
+      const resetFlowBtn = document.getElementById('resetFlowBtn');
+      const flowExprPill = document.getElementById('flowExprPill');
+      const intRk4Btn = document.getElementById('intRk4Btn');
+      const intEulerBtn = document.getElementById('intEulerBtn');
+
+      // Telemetry elements
+      const probeDiscreteCoords = document.getElementById('probeDiscreteCoords');
+      const j00El = document.getElementById('j00');
+      const j01El = document.getElementById('j01');
+      const j10El = document.getElementById('j10');
+      const j11El = document.getElementById('j11');
+      const detCell = document.getElementById('detCell');
+      const detVal = document.getElementById('detVal');
+      const areaCompareSub = document.getElementById('areaCompareSub');
+      const densityVal = document.getElementById('densityVal');
+      const logDetSub = document.getElementById('logDetSub');
+      const svdVal = document.getElementById('svdVal');
+      const svdSub = document.getElementById('svdSub');
+      const mappedCoords = document.getElementById('mappedCoords');
+      const orientSub = document.getElementById('orientSub');
+      const discreteInsight = document.getElementById('discreteInsight');
+
+      const probeFlowCoords = document.getElementById('probeFlowCoords');
+      const jv00El = document.getElementById('jv00');
+      const jv01El = document.getElementById('jv01');
+      const jv10El = document.getElementById('jv10');
+      const jv11El = document.getElementById('jv11');
+      const divVal = document.getElementById('divVal');
+      const divPartsSub = document.getElementById('divPartsSub');
+      const liouvilleVal = document.getElementById('liouvilleVal');
+      const logDetFlowSub = document.getElementById('logDetFlowSub');
+      const empAreaCell = document.getElementById('empAreaCell');
+      const empAreaVal = document.getElementById('empAreaVal');
+      const varDetSub = document.getElementById('varDetSub');
+      const logProbVal = document.getElementById('logProbVal');
+      const probRatioSub = document.getElementById('probRatioSub');
+      const flowInsight = document.getElementById('flowInsight');
+
+      // ---------- Discrete Maps Definition ----------
+      const MAPS = {
+        wave: {
+          name: '波纹扭曲',
+          defaultK: 0.95,
+          minK: -1.6, maxK: 1.6,
+          defaultP: [0.85, 0.45],
+          eval(x, y, k) {
+            return [x + k * Math.sin(y), y + k * Math.cos(x)];
+          },
+          jac(x, y, k) {
+            return [[1, k * Math.cos(y)], [-k * Math.sin(x), 1]];
+          }
+        },
+        shear: {
+          name: '保面积剪切',
+          defaultK: 1.15,
+          minK: -1.8, maxK: 1.8,
+          defaultP: [0.4, 0.9],
+          eval(x, y, k) {
+            return [x + k * Math.sin(y), y];
+          },
+          jac(x, y, k) {
+            return [[1, k * Math.cos(y)], [0, 1]];
+          }
+        },
+        fold: {
+          name: '二次折叠',
+          defaultK: 1.0,
+          minK: 0.25, maxK: 1.6,
+          defaultP: [1.05, 0.4],
+          eval(x, y, k) {
+            return [0.45 * k * x * x - 1.15 * k, y + 0.28 * x];
+          },
+          jac(x, y, k) {
+            return [[0.9 * k * x, 0], [0.28, 1]];
+          }
+        },
+        pinch: {
+          name: '径向扩张/压缩',
+          defaultK: 0.85,
+          minK: -0.75, maxK: 1.25,
+          defaultP: [0.55, 0.45],
+          eval(x, y, k) {
+            const g = Math.exp(-(x * x + y * y) / 2.8);
+            const s = 1 + k * g;
+            return [s * x, s * y];
+          },
+          jac(x, y, k) {
+            const g = Math.exp(-(x * x + y * y) / 2.8);
+            const s = 1 + k * g;
+            const c = (-2 * k * g) / 2.8;
+            return [
+              [s + c * x * x, c * x * y],
+              [c * x * y, s + c * y * y]
+            ];
+          }
+        },
+        polar: {
+          name: '极坐标映射',
+          defaultK: 1.0,
+          minK: 0.3, maxK: 1.5,
+          defaultP: [0.5, 0.6],
+          eval(x, y, k) {
+            const a = 0.56, b = 0.52 * k;
+            const r = a * (x + 2.5);
+            const th = b * y;
+            return [r * Math.cos(th), r * Math.sin(th)];
+          },
+          jac(x, y, k) {
+            const a = 0.56, b = 0.52 * k;
+            const r = a * (x + 2.5);
+            const th = b * y;
+            return [
+              [a * Math.cos(th), -b * r * Math.sin(th)],
+              [a * Math.sin(th), b * r * Math.cos(th)]
+            ];
+          }
+        },
+        linear: {
+          name: '线性变换 Ax',
+          defaultK: 1.0,
+          minK: -1.8, maxK: 1.8,
+          defaultP: [0.8, 0.6],
+          eval(x, y, k) {
+            return [1.25 * x + 0.65 * k * y, 0.35 * k * x + 0.85 * y];
+          },
+          jac(x, y, k) {
+            return [[1.25, 0.65 * k], [0.35 * k, 0.85]];
+          }
+        }
+      };
+
+      // ---------- Continuous Vector Fields Definition ----------
+      const FLOWS = {
+        vortex: {
+          name: '可变散度漩涡',
+          defaultK: 1.0,
+          minK: -1.5, maxK: 1.5,
+          defaultP: [1.05, 0.65],
+          v(x, y, k) {
+            return [-0.85 * y + 0.45 * k * Math.sin(x), 0.85 * x - 0.45 * k * Math.cos(y)];
+          },
+          jv(x, y, k) {
+            return [
+              [0.45 * k * Math.cos(x), -0.85],
+              [0.85, 0.45 * k * Math.sin(y)]
+            ];
+          }
+        },
+        source: {
+          name: '均匀源/汇流',
+          defaultK: 0.75,
+          minK: -1.3, maxK: 1.3,
+          defaultP: [0.65, 0.55],
+          v(x, y, k) {
+            return [0.42 * k * x, 0.42 * k * y];
+          },
+          jv(x, y, k) {
+            return [[0.42 * k, 0], [0, 0.42 * k]];
+          }
+        },
+        rotation: {
+          name: '纯旋转无散流',
+          defaultK: 1.15,
+          minK: -1.6, maxK: 1.6,
+          defaultP: [1.35, 0.25],
+          v(x, y, k) {
+            return [-1.0 * k * y, 1.0 * k * x];
+          },
+          jv(x, y, k) {
+            return [[0, -1.0 * k], [1.0 * k, 0]];
+          }
+        },
+        saddle: {
+          name: '双曲鞍点无散流',
+          defaultK: 1.0,
+          minK: -1.4, maxK: 1.4,
+          defaultP: [0.6, 1.35],
+          v(x, y, k) {
+            return [0.52 * k * x, -0.52 * k * y];
+          },
+          jv(x, y, k) {
+            return [[0.52 * k, 0], [0, -0.52 * k]];
+          }
+        },
+        cnf: {
+          name: '高斯汇聚流 (CNF)',
+          defaultK: 1.0,
+          minK: -1.4, maxK: 1.4,
+          defaultP: [1.35, 1.05],
+          v(x, y, k) {
+            const g = Math.exp(-(x * x + y * y) / 4.5);
+            const c = -0.95 * k * g;
+            return [c * x, c * y];
+          },
+          jv(x, y, k) {
+            const g = Math.exp(-(x * x + y * y) / 4.5);
+            const c = -0.95 * k * g;
+            return [
+              [c * (1 - (2 * x * x) / 4.5), c * ((-2 * x * y) / 4.5)],
+              [c * ((-2 * x * y) / 4.5), c * (1 - (2 * y * y) / 4.5)]
+            ];
+          }
+        },
+        point: {
+          name: '辐射点源陷阱',
+          defaultK: 1.0,
+          minK: -1.4, maxK: 1.4,
+          defaultP: [0.95, 0.55],
+          v(x, y, k) {
+            const eps2 = 0.14;
+            const d = x * x + y * y + eps2;
+            const c = (1.15 * k) / d;
+            return [c * x, c * y];
+          },
+          jv(x, y, k) {
+            const eps2 = 0.14;
+            const d = x * x + y * y + eps2;
+            const d2 = d * d;
+            const c = 1.15 * k;
+            return [
+              [(c * (d - 2 * x * x)) / d2, (c * (-2 * x * y)) / d2],
+              [(c * (-2 * x * y)) / d2, (c * (d - 2 * y * y)) / d2]
+            ];
+          }
+        }
+      };
+
+      // ---------- State ----------
+      const state = {
+        mode: 'discrete', // 'discrete' | 'flow'
+        layers: {
+          heatmap: true,
+          particles: true,
+          gridOrVec: true,
+          cell: true
+        },
+        // Discrete mode
+        mapKey: 'wave',
+        mapK: 0.95,
+        morph: 1.0,
+        morphAnimating: false,
+        probeX: [0.85, 0.45],
+        draggingX: false,
+        hoverX: false,
+        // Flow mode
+        flowKey: 'vortex',
+        flowK: 1.0,
+        flowT: 0.0,
+        flowPlaying: false,
+        flowLastFrame: 0,
+        integrator: 'rk4', // 'rk4' | 'euler'
+        probeFlow0: [1.05, 0.65],
+        draggingFlow: false,
+        hoverFlow: false,
+        // Particles
+        discreteParticles: [],
+        flowParticles0: []
+      };
+
+      const WORLD_D = 3.1; // discrete viewport [-3.1, 3.1]
+      const WORLD_F = 3.2; // flow viewport [-3.2, 3.2]
+      const CELL_HALF = 0.28;
+      const BLOB_R = 0.34;
+      const BLOB_VERTS = 44;
+
+      // ---------- PRNG & Particles ----------
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function initParticles() {
+        const rand = mulberry32(1337);
+        // Uniform jittered lattice for crystal-clear density contrast in discrete mode
+        const ptsD = [];
+        const nSide = 16;
+        const span = 2.55;
+        for (let i = 0; i < nSide; i++) {
+          for (let j = 0; j < nSide; j++) {
+            const ux = -span + ((i + 0.2 + 0.6 * rand()) / nSide) * (2 * span);
+            const uy = -span + ((j + 0.2 + 0.6 * rand()) / nSide) * (2 * span);
+            ptsD.push([ux, uy]);
+          }
+        }
+        state.discreteParticles = ptsD;
+
+        const ptsF = [];
+        const nF = 15;
+        const spanF = 2.65;
+        for (let i = 0; i < nF; i++) {
+          for (let j = 0; j < nF; j++) {
+            const ux = -spanF + ((i + 0.25 + 0.5 * rand()) / nF) * (2 * spanF);
+            const uy = -spanF + ((j + 0.25 + 0.5 * rand()) / nF) * (2 * spanF);
+            ptsF.push([ux, uy]);
+          }
+        }
+        state.flowParticles0 = ptsF;
+      }
+
+      // ---------- Linear Algebra Helpers ----------
+      function evalMapAlpha(x, y) {
+        const m = MAPS[state.mapKey];
+        const [fx, fy] = m.eval(x, y, state.mapK);
+        const a = state.morph;
+        return [(1 - a) * x + a * fx, (1 - a) * y + a * fy];
+      }
+
+      function jacMapAlpha(x, y) {
+        const m = MAPS[state.mapKey];
+        const J = m.jac(x, y, state.mapK);
+        const a = state.morph;
+        return [
+          [(1 - a) + a * J[0][0], a * J[0][1]],
+          [a * J[1][0], (1 - a) + a * J[1][1]]
+        ];
+      }
+
+      function det2(M) {
+        return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+      }
+
+      function singularValues2(M) {
+        const a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
+        // M^T M entries
+        const g00 = a * a + c * c;
+        const g11 = b * b + d * d;
+        const g01 = a * b + c * d;
+        const tr = g00 + g11;
+        const disc = Math.hypot(g00 - g11, 2 * g01);
+        const s1 = Math.sqrt(Math.max(0, 0.5 * (tr + disc)));
+        const s2 = Math.sqrt(Math.max(0, 0.5 * (tr - disc)));
+        return [s1, s2];
+      }
+
+      function polygonArea(pts) {
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[(i + 1) % pts.length];
+          sum += x1 * y2 - x2 * y1;
+        }
+        return 0.5 * Math.abs(sum);
+      }
+
+      // ---------- ODE Integration (RK4 & Explicit Euler) ----------
+      function stepPoint(x, y, dt, field, k, method) {
+        if (method === 'euler') {
+          const [vx, vy] = field.v(x, y, k);
+          return [x + dt * vx, y + dt * vy];
+        }
+        const [k1x, k1y] = field.v(x, y, k);
+        const [k2x, k2y] = field.v(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y, k);
+        const [k3x, k3y] = field.v(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y, k);
+        const [k4x, k4y] = field.v(x + dt * k3x, y + dt * k3y, k);
+        return [
+          x + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x),
+          y + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y)
+        ];
+      }
+
+      // Coupled ODE for [x, y, j00, j01, j10, j11, logDetInt]
+      function coupledDeriv(s, field, k) {
+        const [x, y, j00, j01, j10, j11] = s;
+        const [vx, vy] = field.v(x, y, k);
+        const Jv = field.jv(x, y, k);
+        const div = Jv[0][0] + Jv[1][1];
+        // dJ/dt = Jv * J
+        const dj00 = Jv[0][0] * j00 + Jv[0][1] * j10;
+        const dj01 = Jv[0][0] * j01 + Jv[0][1] * j11;
+        const dj10 = Jv[1][0] * j00 + Jv[1][1] * j10;
+        const dj11 = Jv[1][0] * j01 + Jv[1][1] * j11;
+        return [vx, vy, dj00, dj01, dj10, dj11, div];
+      }
+
+      function integrateFlowState() {
+        const field = FLOWS[state.flowKey];
+        const k = state.flowK;
+        const T = state.flowT;
+        const method = state.integrator;
+
+        // Use intentionally coarse step for Euler to demonstrate volume blow-up clearly
+        const baseDt = method === 'euler' ? 0.22 : 0.025;
+        const steps = T <= 1e-6 ? 0 : Math.max(1, Math.ceil(T / baseDt));
+        const dt = steps > 0 ? T / steps : 0;
+
+        let s = [state.probeFlow0[0], state.probeFlow0[1], 1, 0, 0, 1, 0];
+        const trail = [[s[0], s[1]]];
+        const history = [{ t: 0, logDetInt: 0, logDetVar: 0 }];
+
+        // Initial circular blob boundary around P0
+        const blob = [];
+        for (let i = 0; i < BLOB_VERTS; i++) {
+          const ang = (2 * Math.PI * i) / BLOB_VERTS;
+          blob.push([
+            state.probeFlow0[0] + BLOB_R * Math.cos(ang),
+            state.probeFlow0[1] + BLOB_R * Math.sin(ang)
+          ]);
+        }
+        const area0 = polygonArea(blob);
+
+        // Background particles
+        const particles = state.flowParticles0.map((p) => [p[0], p[1]]);
+
+        for (let step = 1; step <= steps; step++) {
+          if (method === 'euler') {
+            const d = coupledDeriv(s, field, k);
+            // Update state with Euler; for discrete Euler Jacobian J_{n+1} = (I + dt*Jv) J_n = J_n + dt*(Jv*J_n)
+            for (let m = 0; m < 7; m++) s[m] += dt * d[m];
+          } else {
+            const k1 = coupledDeriv(s, field, k);
+            const s2 = s.map((v, i) => v + 0.5 * dt * k1[i]);
+            const k2 = coupledDeriv(s2, field, k);
+            const s3 = s.map((v, i) => v + 0.5 * dt * k2[i]);
+            const k3 = coupledDeriv(s3, field, k);
+            const s4 = s.map((v, i) => v + dt * k3[i]);
+            const k4 = coupledDeriv(s4, field, k);
+            for (let m = 0; m < 7; m++) {
+              s[m] += (dt / 6) * (k1[m] + 2 * k2[m] + 2 * k3[m] + k4[m]);
+            }
+          }
+
+          trail.push([s[0], s[1]]);
+          const detVar = Math.max(1e-9, Math.abs(s[2] * s[5] - s[3] * s[4]));
+          history.push({
+            t: step * dt,
+            logDetInt: s[6],
+            logDetVar: Math.log(detVar)
+          });
+
+          for (let i = 0; i < blob.length; i++) {
+            blob[i] = stepPoint(blob[i][0], blob[i][1], dt, field, k, method);
+          }
+
+          if (state.layers.particles) {
+            for (let i = 0; i < particles.length; i++) {
+              particles[i] = stepPoint(particles[i][0], particles[i][1], dt, field, k, method);
+            }
+          }
+        }
+
+        const areaT = polygonArea(blob);
+        const Jt = [[s[2], s[3]], [s[4], s[5]]];
+        const JvNow = field.jv(s[0], s[1], k);
+        return {
+          pos: [s[0], s[1]],
+          Jt,
+          detVar: Math.abs(det2(Jt)),
+          logDetInt: s[6],
+          areaRatio: areaT / Math.max(1e-9, area0),
+          blob,
+          trail,
+          particles,
+          history,
+          JvNow,
+          divNow: JvNow[0][0] + JvNow[1][1]
+        };
+      }
+
+      // ---------- Canvas Helpers ----------
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w < 8 || h < 8) return null;
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function makeMapper(w, h, worldHalf) {
+        const scale = Math.min(w, h) / (2 * worldHalf);
+        const cx = w / 2;
+        const cy = h / 2;
+        return {
+          scale, cx, cy,
+          toC: (wx, wy) => [cx + wx * scale, cy - wy * scale],
+          toW: (px, py) => [(px - cx) / scale, (cy - py) / scale]
+        };
+      }
+
+      function detHeatmapColor(det, alpha = 0.28) {
+        if (det < -0.02) {
+          const intensity = Math.min(1, Math.abs(det) / 1.8);
+          return `rgba(167, 139, 250, ${(0.18 + 0.34 * intensity) * (alpha / 0.28)})`;
+        }
+        if (Math.abs(det) <= 0.08) {
+          return `rgba(244, 63, 94, ${0.42 * (alpha / 0.28)})`;
+        }
+        const ld = Math.log(Math.abs(det));
+        const mag = Math.min(1, Math.abs(ld) / 1.15);
+        if (ld >= 0) {
+          return `rgba(52, 211, 153, ${(0.04 + 0.34 * mag) * (alpha / 0.28)})`;
+        }
+        return `rgba(251, 113, 133, ${(0.04 + 0.36 * mag) * (alpha / 0.28)})`;
+      }
+
+      function divHeatmapColor(div) {
+        const mag = Math.min(1, Math.abs(div) / 1.3);
+        if (mag < 0.02) return 'rgba(15, 23, 42, 0)';
+        if (div > 0) return `rgba(56, 189, 248, ${0.05 + 0.30 * mag})`;
+        return `rgba(251, 113, 133, ${0.05 + 0.32 * mag})`;
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.2, headSize = 8) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ang = Math.atan2(dy, dx);
+        const hs = Math.min(headSize, Math.max(4, len * 0.32));
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(ang) * hs * 0.6, y2 - Math.sin(ang) * hs * 0.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hs * Math.cos(ang - Math.PI / 6), y2 - hs * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - hs * Math.cos(ang + Math.PI / 6), y2 - hs * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawAxesBase(ctx, w, h, m) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        const [ox, oy] = m.toC(0, 0);
+        ctx.beginPath();
+        ctx.moveTo(0, oy); ctx.lineTo(w, oy);
+        ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
+        ctx.stroke();
+      }
+
+      function drawOrientationArc(ctx, cx, cy, v1, v2, det) {
+        const len1 = Math.hypot(v1[0], v1[1]);
+        const len2 = Math.hypot(v2[0], v2[1]);
+        if (len1 < 8 || len2 < 8 || Math.abs(det) < 0.04) return;
+        const r = Math.min(18, Math.min(len1, len2) * 0.42);
+        const a1 = Math.atan2(v1[1], v1[0]);
+        const a2 = Math.atan2(v2[1], v2[0]);
+        // In canvas coords (Y down), positive world orientation (CCW in math) is CW in canvas?
+        // Wait: math +x is canvas +x (0), math +y is canvas -y (-pi/2). So math CCW (0 -> -pi/2) is canvas anticlockwise=true!
+        const ccwInCanvas = det > 0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a1, a2, ccwInCanvas);
+        ctx.strokeStyle = det > 0 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(244, 63, 94, 0.95)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ---------- Render Discrete Mode ----------
+      function renderDiscrete() {
+        const sX = setupHiDPI(canvasX);
+        const sY = setupHiDPI(canvasY);
+        if (!sX || !sY) return;
+
+        const mX = makeMapper(sX.w, sX.h, WORLD_D);
+        const mY = makeMapper(sY.w, sY.h, WORLD_D);
+
+        const N_TILE = 18;
+        const gridMin = -2.7, gridMax = 2.7;
+        const step = (gridMax - gridMin) / N_TILE;
+
+        // 1. Heatmap tiles on X & warped heatmap tiles on Y
+        if (state.layers.heatmap) {
+          for (let i = 0; i < N_TILE; i++) {
+            for (let j = 0; j < N_TILE; j++) {
+              const x0 = gridMin + i * step;
+              const y0 = gridMin + j * step;
+              const xm = x0 + 0.5 * step;
+              const ym = y0 + 0.5 * step;
+              const d = det2(jacMapAlpha(xm, ym));
+              const col = detHeatmapColor(d, 0.26);
+
+              // X tile
+              const [cx0, cy0] = mX.toC(x0, y0 + step);
+              const [cx1, cy1] = mX.toC(x0 + step, y0);
+              sX.ctx.fillStyle = col;
+              sX.ctx.fillRect(cx0, cy0, cx1 - cx0 + 0.5, cy1 - cy0 + 0.5);
+
+              // Warped Y tile
+              const p00 = mY.toC(...evalMapAlpha(x0, y0));
+              const p10 = mY.toC(...evalMapAlpha(x0 + step, y0));
+              const p11 = mY.toC(...evalMapAlpha(x0 + step, y0 + step));
+              const p01 = mY.toC(...evalMapAlpha(x0, y0 + step));
+              sY.ctx.fillStyle = col;
+              sY.ctx.beginPath();
+              sY.ctx.moveTo(p00[0], p00[1]);
+              sY.ctx.lineTo(p10[0], p10[1]);
+              sY.ctx.lineTo(p11[0], p11[1]);
+              sY.ctx.lineTo(p01[0], p01[1]);
+              sY.ctx.closePath();
+              sY.ctx.fill();
+            }
+          }
+        }
+
+        drawAxesBase(sX.ctx, sX.w, sX.h, mX);
+        drawAxesBase(sY.ctx, sY.w, sY.h, mY);
+
+        // 2. Coordinate Grids (Regular on X, Warped on Y)
+        if (state.layers.gridOrVec) {
+          const gridLines = 12;
+          const subSteps = 44;
+          sX.ctx.lineWidth = 1;
+          sY.ctx.lineWidth = 1.1;
+
+          for (let i = 0; i <= gridLines; i++) {
+            const c = gridMin + (i / gridLines) * (gridMax - gridMin);
+            const isCenter = Math.abs(c) < 1e-6;
+            const colV = isCenter ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.34)';
+            const colH = isCenter ? 'rgba(148,163,184,0.5)' : 'rgba(56,189,248,0.24)';
+
+            // Vertical line x = c on X
+            const [vx0, vy0] = mX.toC(c, gridMin);
+            const [vx1, vy1] = mX.toC(c, gridMax);
+            sX.ctx.strokeStyle = colV;
+            sX.ctx.beginPath(); sX.ctx.moveTo(vx0, vy0); sX.ctx.lineTo(vx1, vy1); sX.ctx.stroke();
+
+            // Mapped vertical curve on Y
+            sY.ctx.strokeStyle = colV;
+            sY.ctx.beginPath();
+            for (let k = 0; k <= subSteps; k++) {
+              const yy = gridMin + (k / subSteps) * (gridMax - gridMin);
+              const [px, py] = mY.toC(...evalMapAlpha(c, yy));
+              if (k === 0) sY.ctx.moveTo(px, py); else sY.ctx.lineTo(px, py);
+            }
+            sY.ctx.stroke();
+
+            // Horizontal line y = c on X
+            const [hx0, hy0] = mX.toC(gridMin, c);
+            const [hx1, hy1] = mX.toC(gridMax, c);
+            sX.ctx.strokeStyle = colH;
+            sX.ctx.beginPath(); sX.ctx.moveTo(hx0, hy0); sX.ctx.lineTo(hx1, hy1); sX.ctx.stroke();
+
+            // Mapped horizontal curve on Y
+            sY.ctx.strokeStyle = colH;
+            sY.ctx.beginPath();
+            for (let k = 0; k <= subSteps; k++) {
+              const xx = gridMin + (k / subSteps) * (gridMax - gridMin);
+              const [px, py] = mY.toC(...evalMapAlpha(xx, c));
+              if (k === 0) sY.ctx.moveTo(px, py); else sY.ctx.lineTo(px, py);
+            }
+            sY.ctx.stroke();
+          }
+        }
+
+        // 3. Particle Density Cloud
+        if (state.layers.particles) {
+          sX.ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+          sY.ctx.fillStyle = 'rgba(147, 197, 253, 0.62)';
+          for (let i = 0; i < state.discreteParticles.length; i++) {
+            const [ux, uy] = state.discreteParticles[i];
+            const [cx, cy] = mX.toC(ux, uy);
+            sX.ctx.beginPath(); sX.ctx.arc(cx, cy, 1.9, 0, Math.PI * 2); sX.ctx.fill();
+
+            const [mx, my] = evalMapAlpha(ux, uy);
+            const [cyx, cyy] = mY.toC(mx, my);
+            sY.ctx.beginPath(); sY.ctx.arc(cyx, cyy, 2.0, 0, Math.PI * 2); sY.ctx.fill();
+          }
+        }
+
+        // 4. Probe P + Micro-Cell & Jacobian Parallelogram
+        const [px, py] = state.probeX;
+        const [fx, fy] = evalMapAlpha(px, py);
+        const J = jacMapAlpha(px, py);
+        const det = det2(J);
+
+        // Nonlinear mapped boundary of micro-cell square around P
+        const cellPtsWorldY = [];
+        const edgeSamples = 8;
+        const corners = [
+          [px - CELL_HALF, py - CELL_HALF],
+          [px + CELL_HALF, py - CELL_HALF],
+          [px + CELL_HALF, py + CELL_HALF],
+          [px - CELL_HALF, py + CELL_HALF]
+        ];
+        for (let e = 0; e < 4; e++) {
+          const a = corners[e];
+          const b = corners[(e + 1) % 4];
+          for (let t = 0; t < edgeSamples; t++) {
+            const u = t / edgeSamples;
+            const wx = a[0] + (b[0] - a[0]) * u;
+            const wy = a[1] + (b[1] - a[1]) * u;
+            cellPtsWorldY.push(evalMapAlpha(wx, wy));
+          }
+        }
+        const empAreaRatio = polygonArea(cellPtsWorldY) / ((2 * CELL_HALF) * (2 * CELL_HALF));
+
+        if (state.layers.cell) {
+          // On X: square micro-cell around P
+          const [pcx, pcy] = mX.toC(px, py);
+          const [sqX0, sqY0] = mX.toC(px - CELL_HALF, py + CELL_HALF);
+          const [sqX1, sqY1] = mX.toC(px + CELL_HALF, py - CELL_HALF);
+          sX.ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          sX.ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+          sX.ctx.lineWidth = 1.6;
+          sX.ctx.fillRect(sqX0, sqY0, sqX1 - sqX0, sqY1 - sqY0);
+          sX.ctx.strokeRect(sqX0, sqY0, sqX1 - sqX0, sqY1 - sqY0);
+
+          // Basis vectors e1, e2 on X (length 2*CELL_HALF from corner or CELL_HALF*1.5 from center)
+          const vecLen = CELL_HALF * 1.45;
+          const [e1x, e1y] = mX.toC(px + vecLen, py);
+          const [e2x, e2y] = mX.toC(px, py + vecLen);
+          drawOrientationArc(sX.ctx, pcx, pcy, [e1x - pcx, e1y - pcy], [e2x - pcx, e2y - pcy], 1);
+          drawArrow(sX.ctx, pcx, pcy, e1x, e1y, '#f59e0b', 2.4);
+          drawArrow(sX.ctx, pcx, pcy, e2x, e2y, '#2dd4bf', 2.4);
+
+          // On Y: exact nonlinear warped cell (dashed faint fill)
+          sY.ctx.beginPath();
+          cellPtsWorldY.forEach((pt, idx) => {
+            const [cx, cy] = mY.toC(pt[0], pt[1]);
+            if (idx === 0) sY.ctx.moveTo(cx, cy); else sY.ctx.lineTo(cx, cy);
+          });
+          sY.ctx.closePath();
+          sY.ctx.fillStyle = det < 0 ? 'rgba(244, 63, 94, 0.22)' : 'rgba(56, 189, 248, 0.16)';
+          sY.ctx.fill();
+          sY.ctx.setLineDash([4, 3]);
+          sY.ctx.strokeStyle = det < 0 ? 'rgba(251, 113, 133, 0.7)' : 'rgba(148, 163, 184, 0.65)';
+          sY.ctx.lineWidth = 1.2;
+          sY.ctx.stroke();
+          sY.ctx.setLineDash([]);
+
+          // On Y: local linear approximation parallelogram f(P) + J(P) * [-h, h]^2
+          const h = CELL_HALF;
+          const paraCorners = [
+            [-h, -h], [h, -h], [h, h], [-h, h]
+          ].map(([dx, dy]) => mY.toC(
+            fx + J[0][0] * dx + J[0][1] * dy,
+            fy + J[1][0] * dx + J[1][1] * dy
+          ));
+          sY.ctx.beginPath();
+          paraCorners.forEach((pt, idx) => {
+            if (idx === 0) sY.ctx.moveTo(pt[0], pt[1]); else sY.ctx.lineTo(pt[0], pt[1]);
+          });
+          sY.ctx.closePath();
+          sY.ctx.fillStyle = det < 0 ? 'rgba(244, 63, 94, 0.18)' : 'rgba(52, 211, 153, 0.18)';
+          sY.ctx.fill();
+          sY.ctx.strokeStyle = det < 0 ? '#f43f5e' : '#7dd3fc';
+          sY.ctx.lineWidth = 1.9;
+          sY.ctx.stroke();
+
+          // Mapped Jacobian basis vectors J*e1, J*e2
+          const [fpcx, fpcy] = mY.toC(fx, fy);
+          const [je1x, je1y] = mY.toC(fx + J[0][0] * vecLen, fy + J[1][0] * vecLen);
+          const [je2x, je2y] = mY.toC(fx + J[0][1] * vecLen, fy + J[1][1] * vecLen);
+          drawOrientationArc(sY.ctx, fpcx, fpcy, [je1x - fpcx, je1y - fpcy], [je2x - fpcx, je2y - fpcy], det);
+          drawArrow(sY.ctx, fpcx, fpcy, je1x, je1y, '#f59e0b', 2.5);
+          drawArrow(sY.ctx, fpcx, fpcy, je2x, je2y, '#2dd4bf', 2.5);
+        }
+
+        // Probe Point Handles on X & Y
+        const [pcx, pcy] = mX.toC(px, py);
+        const [fpcx, fpcy] = mY.toC(fx, fy);
+        drawProbeHandle(sX.ctx, pcx, pcy, 'P', state.draggingX || state.hoverX);
+        drawProbeHandle(sY.ctx, fpcx, fpcy, 'f(P)', false);
+
+        sX.ctx.restore();
+        sY.ctx.restore();
+
+        // Update discrete telemetry UI
+        updateDiscreteReadouts(px, py, fx, fy, J, det, empAreaRatio);
+      }
+
+      function drawProbeHandle(ctx, x, y, label, active) {
+        const rGlow = active ? 16 : 12;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rGlow);
+        g.addColorStop(0, 'rgba(255,255,255,0.7)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, rGlow, 0, Math.PI * 2); ctx.fill();
+
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px ui-monospace, monospace';
+        ctx.fillText(label, x + 9, y - 8);
+      }
+
+      function updateDiscreteReadouts(px, py, fx, fy, J, det, empAreaRatio) {
+        probeDiscreteCoords.textContent = `P = (${px.toFixed(2)}, ${py.toFixed(2)})`;
+        const fmt = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
+        j00El.textContent = fmt(J[0][0]);
+        j01El.textContent = fmt(J[0][1]);
+        j10El.textContent = fmt(J[1][0]);
+        j11El.textContent = fmt(J[1][1]);
+
+        const absDet = Math.abs(det);
+        const singular = absDet < 0.05;
+        detVal.textContent = fmt(det);
+        areaCompareSub.textContent = `实测微元面积比 ${empAreaRatio.toFixed(2)}×`;
+
+        if (absDet < 1e-4) {
+          densityVal.textContent = '∞';
+          logDetSub.textContent = 'log|det J| = −∞';
+        } else {
+          const dRatio = 1 / absDet;
+          densityVal.textContent = dRatio > 99 ? '>99×' : `${dRatio.toFixed(2)}×`;
+          logDetSub.textContent = `log|det J| = ${Math.log(absDet) >= 0 ? '+' : ''}${Math.log(absDet).toFixed(2)}`;
+        }
+
+        const [s1, s2] = singularValues2(J);
+        svdVal.textContent = `${s1.toFixed(2)}, ${s2.toFixed(2)}`;
+        svdSub.textContent = s2 < 1e-3 ? '轴比 ∞ (局部降维)' : `奇异值乘积 ${(s1 * s2).toFixed(2)}`;
+        mappedCoords.textContent = `(${fx.toFixed(2)}, ${fy.toFixed(2)})`;
+
+        detCell.classList.toggle('danger', singular || det < 0);
+        regimeBadge.className = 'regime-badge';
+
+        if (singular) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = '奇异折叠点 (det J ≈ 0，局部不可逆)';
+          orientSub.textContent = '压扁成一维线段 (焦散)';
+          discreteInsight.innerHTML =
+            `<strong>直击奇异折叠边界！</strong>此处 det J ≈ 0，二维正方形微元被压扁成一维线段，逆映射失效且密度 1/|det J| 趋于发散。`;
+        } else if (det < 0) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `定向翻转 · 手性反转 (det J = ${det.toFixed(2)} < 0)`;
+          orientSub.textContent = '顺时针 · 镜像反转';
+          discreteInsight.innerHTML =
+            `<strong>手性已翻转（det J &lt; 0）：</strong>基向量 J·e₁ 到 J·e₂ 从逆时针变为顺时针。面积仍按 <strong>|det J| = ${absDet.toFixed(2)}×</strong> 缩放，概率密度变换必须取绝对值！`;
+        } else if (Math.abs(absDet - 1) < 0.04) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = '局部保面积映射 (|det J| ≈ 1)';
+          orientSub.textContent = '逆时针 · 保面积保向';
+          discreteInsight.innerHTML =
+            `<strong>形状改变但面积守恒：</strong>虽然微元可能被明显剪切或拉伸（σ₁=${s1.toFixed(2)}, σ₂=${s2.toFixed(2)}），但乘积 |det J| ≈ 1，概率密度保持不变。`;
+        } else if (absDet > 1) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `局部扩张 (det J = +${absDet.toFixed(2)} > 1)`;
+          orientSub.textContent = '逆时针 · 保持定向';
+          discreteInsight.innerHTML =
+            `<strong>空间扩张 → 密度稀释：</strong>局部面积放大至 <strong>${absDet.toFixed(2)}×</strong>，相同概率质量摊到更大空间，密度按反比降至 <strong>${(1 / absDet).toFixed(2)}×</strong>。`;
+        } else {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `局部压缩 (det J = +${absDet.toFixed(2)} < 1)`;
+          orientSub.textContent = '逆时针 · 保持定向';
+          discreteInsight.innerHTML =
+            `<strong>空间压缩 → 密度聚集：</strong>局部面积收缩为 <strong>${absDet.toFixed(2)}×</strong>，粒子在此处更拥挤，密度按反比抬升至 <strong>${(1 / absDet).toFixed(2)}×</strong>。`;
+        }
+      }
+
+      // ---------- Render Continuous Flow Mode ----------
+      function renderFlow() {
+        const sf = setupHiDPI(canvasFlow);
+        if (!sf) return;
+        const { ctx, w, h } = sf;
+        const m = makeMapper(w, h, WORLD_F);
+        const field = FLOWS[state.flowKey];
+        const k = state.flowK;
+
+        // 1. Divergence heatmap background
+        if (state.layers.heatmap) {
+          const N = 26;
+          const xMin = -WORLD_F * (w / Math.min(w, h));
+          const xMax = -xMin;
+          const yMin = -WORLD_F * (h / Math.min(w, h));
+          const yMax = -yMin;
+          const dx = (xMax - xMin) / N;
+          const dy = (yMax - yMin) / N;
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              const wx = xMin + (i + 0.5) * dx;
+              const wy = yMin + (j + 0.5) * dy;
+              const Jv = field.jv(wx, wy, k);
+              const div = Jv[0][0] + Jv[1][1];
+              const [cx0, cy0] = m.toC(wx - dx / 2, wy + dy / 2);
+              const [cx1, cy1] = m.toC(wx + dx / 2, wy - dy / 2);
+              ctx.fillStyle = divHeatmapColor(div);
+              ctx.fillRect(cx0, cy0, cx1 - cx0 + 0.8, cy1 - cy0 + 0.8);
+            }
+          }
+        }
+
+        drawAxesBase(ctx, w, h, m);
+
+        // 2. Vector field arrows
+        if (state.layers.gridOrVec) {
+          const nVec = 14;
+          const span = 2.85;
+          for (let i = 0; i <= nVec; i++) {
+            for (let j = 0; j <= nVec; j++) {
+              const wx = -span + (i / nVec) * (2 * span);
+              const wy = -span + (j / nVec) * (2 * span);
+              const [vx, vy] = field.v(wx, wy, k);
+              const mag = Math.hypot(vx, vy);
+              if (mag < 1e-4) continue;
+              const clampedLen = Math.min(0.32, 0.14 + 0.10 * Math.log1p(mag));
+              const ux = (vx / mag) * clampedLen;
+              const uy = (vy / mag) * clampedLen;
+              const [x1, y1] = m.toC(wx - 0.35 * ux, wy - 0.35 * uy);
+              const [x2, y2] = m.toC(wx + 0.65 * ux, wy + 0.65 * uy);
+              drawArrow(ctx, x1, y1, x2, y2, 'rgba(148, 163, 184, 0.36)', 1.2, 5);
+            }
+          }
+        }
+
+        // Integrate trajectory, blob, variational J(t), and particles
+        const res = integrateFlowState();
+
+        // 3. Background advected particles
+        if (state.layers.particles) {
+          ctx.fillStyle = 'rgba(147, 197, 253, 0.56)';
+          for (let i = 0; i < res.particles.length; i++) {
+            const [px, py] = m.toC(res.particles[i][0], res.particles[i][1]);
+            ctx.beginPath();
+            ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4. Initial ghost circle at t=0 + trajectory trail + deformed material blob
+        const [p0x, p0y] = m.toC(state.probeFlow0[0], state.probeFlow0[1]);
+        const [ptx, pty] = m.toC(res.pos[0], res.pos[1]);
+
+        if (state.layers.cell) {
+          // Ghost circle at t = 0
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p0x, p0y, BLOB_R * m.scale, 0, Math.PI * 2);
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Trajectory curve
+          if (res.trail.length > 1) {
+            ctx.beginPath();
+            res.trail.forEach((pt, idx) => {
+              const [cx, cy] = m.toC(pt[0], pt[1]);
+              if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+            });
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+
+          // Advected material volume blob at time t
+          ctx.beginPath();
+          res.blob.forEach((pt, idx) => {
+            const [cx, cy] = m.toC(pt[0], pt[1]);
+            if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = state.integrator === 'euler'
+            ? 'rgba(245, 158, 11, 0.24)'
+            : 'rgba(52, 211, 153, 0.24)';
+          ctx.fill();
+          ctx.strokeStyle = state.integrator === 'euler' ? '#f59e0b' : '#34d399';
+          ctx.lineWidth = 2.1;
+          ctx.stroke();
+
+          // Advected tangent basis vectors J(t)*e1, J(t)*e2
+          const bLen = BLOB_R * 0.95;
+          const [j1x, j1y] = m.toC(res.pos[0] + res.Jt[0][0] * bLen, res.pos[1] + res.Jt[1][0] * bLen);
+          const [j2x, j2y] = m.toC(res.pos[0] + res.Jt[0][1] * bLen, res.pos[1] + res.Jt[1][1] * bLen);
+          drawArrow(ctx, ptx, pty, j1x, j1y, '#f59e0b', 2.3);
+          drawArrow(ctx, ptx, pty, j2x, j2y, '#2dd4bf', 2.3);
+        }
+
+        // Start handle P0 (draggable) & current position x(t)
+        drawProbeHandle(ctx, p0x, p0y, 'P₀', state.draggingFlow || state.hoverFlow);
+        if (state.flowT > 0.02) {
+          ctx.beginPath();
+          ctx.arc(ptx, pty, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#34d399';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#0b101b';
+          ctx.stroke();
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = '700 11.5px ui-monospace, monospace';
+          ctx.fillText('x(t)', ptx + 8, pty - 7);
+        }
+
+        ctx.restore();
+
+        // Update flow telemetry & sparkline chart
+        updateFlowReadouts(res);
+        renderSparkline(res.history);
+      }
+
+      function updateFlowReadouts(res) {
+        const fmt = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
+        const fmt3 = (v) => (v >= 0 ? '+' : '') + v.toFixed(3);
+        canvasTimeLabel.textContent = state.flowT.toFixed(2);
+        probeFlowCoords.textContent = `x(t) = (${res.pos[0].toFixed(2)}, ${res.pos[1].toFixed(2)})`;
+
+        jv00El.textContent = fmt(res.JvNow[0][0]);
+        jv01El.textContent = fmt(res.JvNow[0][1]);
+        jv10El.textContent = fmt(res.JvNow[1][0]);
+        jv11El.textContent = fmt(res.JvNow[1][1]);
+
+        divVal.textContent = fmt3(res.divNow);
+        divPartsSub.textContent = `${fmt(res.JvNow[0][0])} + (${fmt(res.JvNow[1][1])})`;
+
+        const liouvilleExp = Math.exp(res.logDetInt);
+        liouvilleVal.textContent = `${liouvilleExp.toFixed(3)}×`;
+        logDetFlowSub.textContent = `∫ ∇·v dt = ${fmt3(res.logDetInt)}`;
+
+        empAreaVal.textContent = `${res.areaRatio.toFixed(3)}×`;
+        varDetSub.textContent = `变分 |det J(t)| = ${res.detVar.toFixed(3)}×`;
+
+        const dLogP = -res.logDetInt;
+        logProbVal.textContent = fmt3(dLogP);
+        const pRatio = Math.exp(dLogP);
+        probRatioSub.textContent = pRatio > 99 ? 'p_t / p_0 > 99×' : `p_t / p_0 = ${pRatio.toFixed(3)}×`;
+
+        const mismatch = Math.abs(res.areaRatio - liouvilleExp) / Math.max(0.1, liouvilleExp);
+        const eulerDrift = state.integrator === 'euler' && state.flowT > 0.25 && mismatch > 0.08;
+        empAreaCell.classList.toggle('danger', eulerDrift);
+
+        regimeBadge.className = 'regime-badge';
+        if (eulerDrift) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `显式欧拉失真！实测面积 ${res.areaRatio.toFixed(2)}× vs 理论 ${liouvilleExp.toFixed(2)}×`;
+          flowInsight.innerHTML =
+            `<strong>数值积分陷阱触发：</strong>理论散度积分给出面积应为 <strong>${liouvilleExp.toFixed(3)}×</strong>，但大步长显式欧拉每步引入 O(h²) 面积膨胀，实测已漂移至 <strong>${res.areaRatio.toFixed(3)}×</strong>！切换回 RK4 即可恢复精确守恒。`;
+        } else if (Math.abs(res.divNow) < 0.025 && Math.abs(res.logDetInt) < 0.03) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = '不可压缩 / 保体积流 (∇·v ≈ 0)';
+          flowInsight.innerHTML =
+            `<strong>零散度守恒（Liouville 定理）：</strong>无论微元如何旋转或被拉长成细丝，实测面积比 <strong>${res.areaRatio.toFixed(3)}×</strong> 与理论值 <strong>${liouvilleExp.toFixed(3)}×</strong> 始终保持 1.000。`;
+        } else if (res.divNow > 0) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `局部正散度膨胀 (∇·v = +${res.divNow.toFixed(2)})`;
+          flowInsight.innerHTML =
+            `<strong>当前区域正在膨胀：</strong>微元瞬时相对体积变化率为 <strong>+${(res.divNow * 100).toFixed(0)}%/s</strong>，对数密度 Δlog p 正在下降（已累计 ${fmt3(dLogP)}）。`;
+        } else {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `局部负散度压缩 (∇·v = ${res.divNow.toFixed(2)})`;
+          flowInsight.innerHTML =
+            `<strong>当前区域正在压缩：</strong>微元体积收缩、粒子聚集，对数密度 Δlog p 随 −∫∇·v dt 持续攀升（当前 p_t / p_0 = ${pRatio.toFixed(2)}×）。`;
+        }
+      }
+
+      function renderSparkline(history) {
+        const sp = setupHiDPI(sparkCanvas);
+        if (!sp) return;
+        const { ctx, w, h } = sp;
+        const padL = 34, padR = 12, padT = 18, padB = 20;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        // Compute symmetric y range
+        let maxAbs = 0.8;
+        for (const pt of history) {
+          maxAbs = Math.max(maxAbs, Math.abs(pt.logDetInt), Math.abs(pt.logDetVar));
+        }
+        maxAbs = Math.min(4.5, maxAbs * 1.15);
+
+        const toX = (t) => padL + (t / 3.0) * pw;
+        const toY = (v) => padT + ph * 0.5 - (Math.max(-maxAbs, Math.min(maxAbs, v)) / maxAbs) * (ph * 0.48);
+
+        // Zero axis
+        const y0 = toY(0);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + pw, y0); ctx.stroke();
+
+        // Y ticks
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`+${maxAbs.toFixed(1)}`, padL - 5, padT + 4);
+        ctx.fillText('0', padL - 5, y0);
+        ctx.fillText(`-${maxAbs.toFixed(1)}`, padL - 5, padT + ph - 4);
+
+        // Legend top
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('— ∫∇·v dt (log|det J|)', padL + 2, 9);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('— Δlog p = −∫∇·v dt', padL + 132, 9);
+
+        if (history.length > 1) {
+          // Emerald: integral of div
+          ctx.beginPath();
+          history.forEach((pt, idx) => {
+            const x = toX(pt.t), y = toY(pt.logDetInt);
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Rose: delta log p = -integral of div
+          ctx.beginPath();
+          history.forEach((pt, idx) => {
+            const x = toX(pt.t), y = toY(-pt.logDetInt);
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // If Euler diverges from Liouville integral, show dashed amber curve for actual log|det J_var|
+          if (state.integrator === 'euler') {
+            ctx.beginPath();
+            history.forEach((pt, idx) => {
+              const x = toX(pt.t), y = toY(pt.logDetVar);
+              if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        // X-axis time marker
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [0, 1, 2, 3].forEach((t) => {
+          ctx.fillText(`t=${t}`, toX(t), padT + ph + 4);
+        });
+
+        ctx.restore();
+      }
+
+      function render() {
+        if (state.mode === 'discrete') {
+          renderDiscrete();
+        } else {
+          renderFlow();
+        }
+      }
+
+      // ---------- Mode Switching ----------
+      function setMode(mode) {
+        state.mode = mode;
+        const isD = mode === 'discrete';
+        state.flowPlaying = false;
+        playFlowBtn.textContent = '▶ 播放流动';
+
+        tabDiscrete.classList.toggle('active', isD);
+        tabFlow.classList.toggle('active', !isD);
+
+        discreteStage.classList.toggle('hidden', !isD);
+        flowStage.classList.toggle('hidden', isD);
+        legendDiscrete.classList.toggle('hidden', !isD);
+        legendFlow.classList.toggle('hidden', isD);
+        discreteControls.classList.toggle('hidden', !isD);
+        flowControls.classList.toggle('hidden', isD);
+        discreteTelemetry.classList.toggle('hidden', !isD);
+        flowTelemetry.classList.toggle('hidden', isD);
+
+        gridLayerLabel.textContent = isD ? '坐标网格' : '速度场箭头';
+        formulaPill.innerHTML = isD
+          ? '<strong>dV_y = |det J_f(x)| dV_x</strong> &nbsp;·&nbsp; p_Y(y) = p_X(x) / |det J_f(x)|'
+          : '<strong>d/dt log|det J_Φ| = ∇·v = tr(J_v)</strong> &nbsp;·&nbsp; d/dt log p_t = −∇·v';
+
+        requestAnimationFrame(render);
+      }
+
+      tabDiscrete.addEventListener('click', () => setMode('discrete'));
+      tabFlow.addEventListener('click', () => setMode('flow'));
+
+      // ---------- Discrete Controls Wiring ----------
+      function selectMap(key, customK, customP) {
+        state.mapKey = key;
+        const m = MAPS[key];
+        mapStrengthInput.min = m.minK;
+        mapStrengthInput.max = m.maxK;
+        state.mapK = customK !== undefined ? customK : m.defaultK;
+        mapStrengthInput.value = state.mapK.toFixed(2);
+        mapStrengthVal.textContent = state.mapK.toFixed(2);
+        state.morph = 1.0;
+        morphSlider.value = '1.00';
+        morphVal.textContent = '1.00';
+        state.probeX = customP ? [...customP] : [...m.defaultP];
+        mapExprPill.textContent = m.name;
+
+        document.querySelectorAll('#mapPresetGrid .preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.map === key);
+        });
+        render();
+      }
+
+      document.querySelectorAll('#mapPresetGrid .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectMap(btn.dataset.map));
+      });
+
+      mapStrengthInput.addEventListener('input', () => {
+        state.mapK = parseFloat(mapStrengthInput.value);
+        mapStrengthVal.textContent = state.mapK.toFixed(2);
+        render();
+      });
+
+      morphSlider.addEventListener('input', () => {
+        state.morphAnimating = false;
+        state.morph = parseFloat(morphSlider.value);
+        morphVal.textContent = state.morph.toFixed(2);
+        render();
+      });
+
+      morphAnimBtn.addEventListener('click', () => {
+        state.morphAnimating = true;
+        const start = performance.now();
+        const dur = 1100;
+        function step(now) {
+          if (!state.morphAnimating || state.mode !== 'discrete') return;
+          const u = Math.min(1, (now - start) / dur);
+          const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          state.morph = eased;
+          morphSlider.value = eased.toFixed(2);
+          morphVal.textContent = eased.toFixed(2);
+          render();
+          if (u < 1) requestAnimationFrame(step);
+          else state.morphAnimating = false;
+        }
+        requestAnimationFrame(step);
+      });
+
+      resetDiscreteBtn.addEventListener('click', () => selectMap(state.mapKey));
+
+      // ---------- Flow Controls Wiring ----------
+      function selectFlow(key, customK, customP, integrator) {
+        state.flowKey = key;
+        const fl = FLOWS[key];
+        flowStrengthInput.min = fl.minK;
+        flowStrengthInput.max = fl.maxK;
+        state.flowK = customK !== undefined ? customK : fl.defaultK;
+        flowStrengthInput.value = state.flowK.toFixed(2);
+        flowStrengthVal.textContent = state.flowK.toFixed(2);
+        state.probeFlow0 = customP ? [...customP] : [...fl.defaultP];
+        state.flowT = 0;
+        timeSlider.value = '0.00';
+        timeVal.textContent = '0.00';
+        flowExprPill.textContent = fl.name;
+        if (integrator) setIntegrator(integrator);
+
+        document.querySelectorAll('#flowPresetGrid .preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.flow === key);
+        });
+        render();
+      }
+
+      function setIntegrator(mode) {
+        state.integrator = mode;
+        intRk4Btn.classList.toggle('active', mode === 'rk4');
+        intEulerBtn.classList.toggle('active', mode === 'euler');
+        intEulerBtn.classList.toggle('warn', mode === 'euler');
+        render();
+      }
+
+      document.querySelectorAll('#flowPresetGrid .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.flowPlaying = false;
+          playFlowBtn.textContent = '▶ 播放流动';
+          selectFlow(btn.dataset.flow);
+        });
+      });
+
+      flowStrengthInput.addEventListener('input', () => {
+        state.flowK = parseFloat(flowStrengthInput.value);
+        flowStrengthVal.textContent = state.flowK.toFixed(2);
+        render();
+      });
+
+      timeSlider.addEventListener('input', () => {
+        state.flowPlaying = false;
+        playFlowBtn.textContent = '▶ 播放流动';
+        state.flowT = parseFloat(timeSlider.value);
+        timeVal.textContent = state.flowT.toFixed(2);
+        render();
+      });
+
+      function startFlowPlayback() {
+        if (state.flowT >= 2.98) state.flowT = 0;
+        state.flowPlaying = true;
+        playFlowBtn.textContent = '⏸ 暂停流动';
+        state.flowLastFrame = performance.now();
+        requestAnimationFrame(tickFlow);
+      }
+
+      function tickFlow(now) {
+        if (!state.flowPlaying || state.mode !== 'flow') return;
+        const dtSec = Math.min(0.05, (now - state.flowLastFrame) / 1000);
+        state.flowLastFrame = now;
+        state.flowT = Math.min(3.0, state.flowT + dtSec * 0.72);
+        timeSlider.value = state.flowT.toFixed(2);
+        timeVal.textContent = state.flowT.toFixed(2);
+        render();
+        if (state.flowT < 3.0) {
+          requestAnimationFrame(tickFlow);
+        } else {
+          state.flowPlaying = false;
+          playFlowBtn.textContent = '▶ 重新播放';
+        }
+      }
+
+      playFlowBtn.addEventListener('click', () => {
+        if (state.flowPlaying) {
+          state.flowPlaying = false;
+          playFlowBtn.textContent = '▶ 继续播放';
+        } else {
+          startFlowPlayback();
+        }
+      });
+
+      resetFlowBtn.addEventListener('click', () => {
+        state.flowPlaying = false;
+        playFlowBtn.textContent = '▶ 播放流动';
+        state.flowT = 0;
+        timeSlider.value = '0.00';
+        timeVal.textContent = '0.00';
+        render();
+      });
+
+      intRk4Btn.addEventListener('click', () => setIntegrator('rk4'));
+      intEulerBtn.addEventListener('click', () => setIntegrator('euler'));
+
+      // ---------- Layer Toggles ----------
+      document.querySelectorAll('.chip-toggle').forEach((chip) => {
+        const layer = chip.dataset.layer;
+        const cb = chip.querySelector('input');
+        cb.addEventListener('change', () => {
+          state.layers[layer] = cb.checked;
+          chip.classList.toggle('active', cb.checked);
+          render();
+        });
+      });
+
+      // ---------- Pointer Dragging for Probe P (Discrete X) & P0 (Flow) ----------
+      function wireCanvasDrag(canvas, worldHalf, getProbe, setProbe, flagHover, flagDrag) {
+        const getPos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return [e.clientX - r.left, e.clientY - r.top, r.width, r.height];
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          const [mx, my, w, h] = getPos(e);
+          const m = makeMapper(w, h, worldHalf);
+          const [wx, wy] = m.toW(mx, my);
+          state[flagDrag] = true;
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          const clamp = worldHalf - 0.35;
+          setProbe([
+            Math.max(-clamp, Math.min(clamp, wx)),
+            Math.max(-clamp, Math.min(clamp, wy))
+          ]);
+          render();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          const [mx, my, w, h] = getPos(e);
+          const m = makeMapper(w, h, worldHalf);
+          if (state[flagDrag]) {
+            const [wx, wy] = m.toW(mx, my);
+            const clamp = worldHalf - 0.35;
+            setProbe([
+              Math.max(-clamp, Math.min(clamp, wx)),
+              Math.max(-clamp, Math.min(clamp, wy))
+            ]);
+            render();
+            return;
+          }
+          const [px, py] = m.toC(...getProbe());
+          const near = Math.hypot(mx - px, my - py) <= 18;
+          if (near !== state[flagHover]) {
+            state[flagHover] = near;
+            canvas.style.cursor = near ? 'grab' : 'crosshair';
+            render();
+          }
+        });
+
+        const end = (e) => {
+          if (!state[flagDrag]) return;
+          state[flagDrag] = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          canvas.style.cursor = state[flagHover] ? 'grab' : 'crosshair';
+          render();
+        };
+        canvas.addEventListener('pointerup', end);
+        canvas.addEventListener('pointercancel', end);
+      }
+
+      wireCanvasDrag(
+        canvasX, WORLD_D,
+        () => state.probeX,
+        (p) => { state.probeX = p; },
+        'hoverX', 'draggingX'
+      );
+
+      wireCanvasDrag(
+        canvasFlow, WORLD_F,
+        () => state.probeFlow0,
+        (p) => { state.probeFlow0 = p; },
+        'hoverFlow', 'draggingFlow'
+      );
+
+      // ---------- Guided Experiment Buttons ----------
+      document.getElementById('expFold').addEventListener('click', () => {
+        setMode('discrete');
+        selectMap('fold', 1.05, [-0.85, 0.35]);
+      });
+
+      document.getElementById('expSaddle').addEventListener('click', () => {
+        setMode('flow');
+        selectFlow('saddle', 1.0, [0.55, 1.45], 'rk4');
+        setTimeout(() => startFlowPlayback(), 120);
+      });
+
+      document.getElementById('expEuler').addEventListener('click', () => {
+        setMode('flow');
+        selectFlow('rotation', 1.35, [1.25, 0.25], 'euler');
+        setTimeout(() => startFlowPlayback(), 120);
+      });
+
+      // ---------- Resize & GitHub Auto-Links ----------
+      const ro = new ResizeObserver(() => render());
+      ro.observe(canvasX.parentElement);
+      ro.observe(canvasFlow.parentElement);
+
+      (() => {
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          const user = m[1];
+          const segs = window.location.pathname.split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
+          const baseRepo = `https://github.com/${user}/${repo}`;
+          const readmeEl = document.getElementById('readmeLink');
+          const atlasEl = document.getElementById('atlasLink');
+          if (readmeEl) readmeEl.href = `${baseRepo}/blob/main/concepts/jacobian-determinant/README.md`;
+          if (atlasEl) atlasEl.href = baseRepo;
+        }
+      })();
+
+      // Init
+      initParticles();
+      render();
+    })();
+  </script>
+</body>
+</html>
