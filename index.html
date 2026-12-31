@@ -149,103 +149,36 @@
       background: var(--surface-hover);
     }
 
-    /* Monumental Pediment Hero */
-    .hero {
-      position: relative;
+    /* Minimal Classical Masthead */
+    .masthead {
       text-align: center;
-      padding: 44px 28px 40px;
-      margin-bottom: 34px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      pointer-events: none;
-      opacity: 0.65;
-    }
-
-    .hero-geometry {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.3;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
+      padding: 6px 12px 22px;
     }
 
     .epigraph-greek {
       font-family: var(--font-display);
-      font-size: clamp(11px, 1.3vw, 13.5px);
+      font-size: clamp(10.5px, 1.2vw, 12.5px);
       letter-spacing: 0.28em;
       color: var(--accent);
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       text-transform: uppercase;
     }
 
-    .hero h1 {
+    .masthead h1 {
       font-family: var(--font-display);
-      font-size: clamp(32px, 5vw, 52px);
+      font-size: clamp(28px, 4.2vw, 42px);
       font-weight: 600;
       letter-spacing: 0.18em;
       color: var(--ink);
-      line-height: 1.2;
-      margin-bottom: 14px;
+      line-height: 1.18;
+      margin-bottom: 8px;
     }
 
-    .ornament-rule {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin: 14px auto 16px;
-      max-width: 420px;
-      color: var(--accent);
-      font-size: 13px;
-    }
-
-    .ornament-rule::before,
-    .ornament-rule::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.7;
-    }
-
-    .hero-subtitle {
+    .masthead-sub {
       font-family: var(--font-serif);
-      font-size: clamp(17px, 2vw, 21px);
-      color: var(--ink-soft);
-      letter-spacing: 0.08em;
-      margin-bottom: 14px;
-    }
-
-    .hero-motto {
-      max-width: 680px;
-      margin: 0 auto;
-      font-size: 14.5px;
+      font-size: clamp(14.5px, 1.6vw, 17px);
       color: var(--ink-muted);
-      line-height: 1.85;
-    }
-
-    .hero-motto em {
-      font-family: var(--font-serif);
-      font-style: italic;
-      color: var(--accent-strong);
-      font-size: 15.5px;
+      letter-spacing: 0.08em;
     }
 
     /* Renaissance Fresco Gallery Plate */
@@ -852,32 +785,11 @@
       </div>
     </nav>
 
-    <!-- Classical Pediment Hero -->
-    <header class="hero">
-      <svg class="hero-geometry" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="translate(110, 160)" stroke="currentColor" fill="none" style="color: var(--accent)">
-          <circle r="92" stroke-width="0.9" />
-          <ellipse rx="88" ry="40" transform="rotate(-28)" stroke-width="1.1" />
-          <line x1="-110" y1="0" x2="110" y2="0" stroke-width="0.6" />
-          <line x1="0" y1="-110" x2="0" y2="110" stroke-width="0.6" />
-        </g>
-        <g transform="translate(890, 160)" stroke="currentColor" fill="none" style="color: var(--accent)">
-          <circle r="92" stroke-width="0.9" />
-          <ellipse rx="92" ry="34" stroke-width="0.8" />
-          <ellipse rx="34" ry="92" stroke-width="0.8" />
-          <ellipse rx="82" ry="50" transform="rotate(35)" stroke-width="1.1" />
-        </g>
-      </svg>
-
-      <div class="hero-content">
-        <div class="epigraph-greek">ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ</div>
-        <h1>ΑΤΛΑΣ ΕΝΝΟΙΩΝ</h1>
-        <div class="ornament-rule"><span>❦</span></div>
-        <p class="hero-subtitle">CONCEPT ATLAS · 以概念为一等公民的个人知识图谱</p>
-        <p class="hero-motto">
-          <em>「不懂几何者，不得入内。」</em>——每一枚概念胶囊在同一处收拢严谨代数定义、空间几何直觉、高维失效边界、零依赖数值验证与实时交互实验室。
-        </p>
-      </div>
+    <!-- Minimal Classical Masthead -->
+    <header class="masthead">
+      <div class="epigraph-greek">ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ</div>
+      <h1>ΑΤΛΑΣ ΕΝΝΟΙΩΝ</h1>
+      <p class="masthead-sub">ΣΤΟΙΧΕΙΑ · 以概念为一等公民的个人知识图谱</p>
     </header>
 
     <!-- Renaissance Fresco Plate: Raphael's School of Athens -->
