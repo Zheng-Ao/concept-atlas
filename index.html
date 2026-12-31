@@ -248,6 +248,155 @@
       font-size: 15.5px;
     }
 
+    /* Renaissance Fresco Gallery Plate */
+    .fresco-section {
+      margin: 0 0 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .fresco-frame {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      padding: 6px;
+      background: var(--surface-subtle);
+      border-radius: 4px;
+    }
+
+    .fresco-canvas {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #171310;
+    }
+
+    .fresco-canvas img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: filter 0.25s ease;
+    }
+
+    [data-theme="obsidian"] .fresco-canvas img {
+      filter: brightness(0.92) contrast(1.04) saturate(0.94);
+    }
+
+    .fresco-pins {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .fresco-pins.hidden-pins {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sage-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #f7e7c4;
+      background: rgba(24, 18, 12, 0.78);
+      color: #f4d99b;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.26), 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      z-index: 2;
+    }
+
+    .sage-pin:hover,
+    .sage-pin.active {
+      transform: translate(-50%, -50%) scale(1.18);
+      background: #8a6427;
+      color: #fffdf8;
+      box-shadow: 0 0 0 5px rgba(212, 175, 106, 0.42), 0 6px 16px rgba(0, 0, 0, 0.55);
+      z-index: 4;
+    }
+
+    .fresco-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 13px;
+      padding: 0 4px;
+    }
+
+    .fresco-caption {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .fresco-caption strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .fresco-caption em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--accent-strong);
+      font-size: 15px;
+    }
+
+    .sage-card {
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    .sage-card-text {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .sage-card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .sage-card-title span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--accent-strong);
+      margin-left: 6px;
+    }
+
+    .sage-card-desc {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 640px) {
+      .sage-pin { width: 23px; height: 23px; font-size: 10.5px; }
+    }
+
     /* Section Header */
     .section-head {
       display: flex;
@@ -731,6 +880,31 @@
       </div>
     </header>
 
+    <!-- Renaissance Fresco Plate: Raphael's School of Athens -->
+    <section class="fresco-section" aria-label="拉斐尔《雅典学院》典藏湿壁画">
+      <div class="fresco-frame">
+        <div class="fresco-canvas">
+          <img src="./assets/school-of-athens.jpg" alt="La Scuola di Atene — 拉斐尔《雅典学院》（1509–1511）" loading="eager" />
+          <div id="frescoPins" class="fresco-pins"></div>
+        </div>
+      </div>
+
+      <div class="fresco-meta">
+        <div class="fresco-caption">
+          <em>La Scuola di Atene</em> · <strong>拉斐尔《雅典学院》</strong>（1509–1511，梵蒂冈签字厅，公版名画）— 点击画中金印查看先贤与本馆概念的呼应
+        </div>
+        <button id="togglePinsBtn" class="ghost-btn" type="button">✦ 隐藏先贤图注</button>
+      </div>
+
+      <div id="sageCard" class="sage-card">
+        <div class="sage-card-text">
+          <div id="sageTitle" class="sage-card-title"></div>
+          <div id="sageDesc" class="sage-card-desc"></div>
+        </div>
+        <div id="sageActionWrap"></div>
+      </div>
+    </section>
+
     <!-- Section I: Concept Atlas -->
     <div class="section-head">
       <h2 class="section-title"><span class="num">Ι.</span>概念藏卷</h2>
@@ -1167,7 +1341,115 @@
         if (e.key === 'Escape' && overlay.classList.contains('open')) closeReader();
       });
 
+      // ---------- Interactive School of Athens Philosopher Annotations ----------
+      const SAGES = [
+        {
+          id: 'michelangelo',
+          glyph: 'Γ',
+          x: 44.8,
+          y: 79.0,
+          name: '赫拉克利特（米开朗琪罗像）',
+          sub: 'Heraclitus · modeled on Michelangelo',
+          desc: '拉斐尔特意在前景大理石阶上以米开朗琪罗本人为原型绘出沉思的赫拉克利特。其传世箴言「Πάντα ῥεῖ（万物皆流）」恰是连续时间动力系统、散度 ∇·v 与 Liouville 体积演化的哲学源头。',
+          slug: 'jacobian-determinant',
+          cta: '阅览《雅可比行列式与散度》'
+        },
+        {
+          id: 'plato',
+          glyph: 'Α',
+          x: 48.6,
+          y: 56.5,
+          name: '柏拉图',
+          sub: 'Plato · Timaeus',
+          desc: '手执《蒂迈欧篇》直指苍穹，象征纯粹不变的抽象理念与柏拉图正多面体对称性——在现代数学中对应正交旋转群 O(d) 下的严格各向同性对称。',
+          slug: 'isotropy-vs-anisotropy',
+          cta: '阅览《各向同性与各向异性》'
+        },
+        {
+          id: 'aristotle',
+          glyph: 'Β',
+          x: 53.7,
+          y: 56.5,
+          name: '亚里士多德',
+          sub: 'Aristotle · Nicomachean Ethics',
+          desc: '掌心向下指向经验世界，强调从具体观测中提炼结构与因果——正如样本协方差矩阵从纷繁数据云中抽取出高维分布的超椭球骨架。',
+          slug: 'covariance-matrix',
+          cta: '阅览《协方差矩阵》'
+        },
+        {
+          id: 'euclid',
+          glyph: 'Δ',
+          x: 81.5,
+          y: 83.0,
+          name: '欧几里得',
+          sub: 'Euclid · Στοιχεῖα (Elements)',
+          desc: '俯身于石板前执圆规作图，奠定了《几何原本》的公理体系与欧氏度量直觉；而当数据呈现倾斜相关性时，逆协方差则将欧氏圆规自然推广为马氏距离。',
+          slug: 'covariance-matrix',
+          cta: '进入协方差矩阵实验室'
+        },
+        {
+          id: 'pythagoras',
+          glyph: 'Ε',
+          x: 25.5,
+          y: 79.5,
+          name: '毕达哥拉斯',
+          sub: 'Pythagoras · Harmonia & Ratio',
+          desc: '专注推演数理比例与音律和谐；勾股正交分解正是实对称矩阵谱分解 Σ = UΛUᵀ 与奇异值几何拉伸得以成立的基石。',
+          slug: 'isotropy-vs-anisotropy',
+          cta: '进入各向异性实验室'
+        }
+      ];
+
+      const frescoPinsEl = document.getElementById('frescoPins');
+      const togglePinsBtn = document.getElementById('togglePinsBtn');
+      const sageTitleEl = document.getElementById('sageTitle');
+      const sageDescEl = document.getElementById('sageDesc');
+      const sageActionWrap = document.getElementById('sageActionWrap');
+      let activeSageId = 'michelangelo';
+      let pinsVisible = true;
+
+      function renderSages() {
+        frescoPinsEl.innerHTML = SAGES.map((s) => `
+          <button
+            class="sage-pin ${s.id === activeSageId ? 'active' : ''}"
+            style="left:${s.x}%;top:${s.y}%"
+            type="button"
+            title="${s.name}"
+            aria-label="${s.name}"
+            data-sage="${s.id}"
+          >${s.glyph}</button>
+        `).join('');
+
+        frescoPinsEl.querySelectorAll('.sage-pin').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeSageId = btn.dataset.sage;
+            renderSages();
+          });
+        });
+
+        const cur = SAGES.find((s) => s.id === activeSageId) || SAGES[0];
+        sageTitleEl.innerHTML = `${cur.glyph} · ${cur.name} <span>${cur.sub}</span>`;
+        sageDescEl.textContent = cur.desc;
+        sageActionWrap.innerHTML = `
+          <button class="card-btn primary" type="button" id="sageOpenBtn" style="padding:7px 14px">${cur.cta}</button>
+        `;
+        document.getElementById('sageOpenBtn').addEventListener('click', () => {
+          if (cur.id === 'euclid' || cur.id === 'pythagoras') {
+            window.open(`./concepts/${cur.slug}/`, '_blank', 'noopener');
+          } else {
+            openConceptReader(cur.slug);
+          }
+        });
+      }
+
+      togglePinsBtn.addEventListener('click', () => {
+        pinsVisible = !pinsVisible;
+        frescoPinsEl.classList.toggle('hidden-pins', !pinsVisible);
+        togglePinsBtn.textContent = pinsVisible ? '✦ 隐藏先贤图注' : '✦ 显示先贤图注';
+      });
+
       // Init
+      renderSages();
       renderGrid();
 
       // Support deep-linking directly into a classical folio via #read=<slug>

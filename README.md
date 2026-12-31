@@ -18,6 +18,15 @@
 
 > *「不懂几何者，不得入内。」* — 柏拉图学园门楣铭文 · *Μηδεὶς ἀγεωμέτρητος εἰσίτω*
 
+<p align="center">
+  <img src="./assets/school-of-athens.jpg" alt="La Scuola di Atene — 拉斐尔《雅典学院》（1509–1511）" width="90%" />
+  <br />
+  <sub>
+    <em>La Scuola di Atene</em> · 拉斐尔《雅典学院》（1509–1511，梵蒂冈签字厅，公版名画）<br />
+    中央柏拉图指天（理念形式）、亚里士多德平指（经验世界），前景伏案沉思的赫拉克利特以<strong>米开朗琪罗</strong>为原型，右下欧几里得俯身持圆规作几何图。
+  </sub>
+</p>
+
 以**概念**为一等公民的个人知识图谱（*Στοιχεῖα*）。每个核心概念皆是一枚自包含的**概念胶囊**，在同一处收拢严谨定义、几何直觉、失效边界、零依赖数值验证脚本与交互式可视化实验。
 
 * **古典书阁阅览**：访问 [GitHub Pages 古典衬线首页](https://zheng-ao.github.io/concept-atlas/)，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗，并直达交互实验室。
@@ -80,7 +89,7 @@ concept-atlas/
 ├── index.html                       # 古希腊古典衬线书阁首页与在线卷宗阅读器 (GitHub Pages)
 ├── README.md                        # 本文件：概念总图与跨学科索引
 ├── AGENTS.md                        # 仓库硬约束规则（GitHub MathJax / GFM 规范）
-├── assets/                          # 深浅主题自适应古典 SVG 横幅与希腊回纹分隔线
+├── assets/                          # 深浅主题自适应古典 SVG 横幅、希腊回纹分隔线与《雅典学院》公版壁画
 ├── scripts/
 │   └── check_github_markdown.py     # Markdown & MathJax 零依赖硬约束校验器
 ├── templates/
