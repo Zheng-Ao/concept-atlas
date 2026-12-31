@@ -61,11 +61,11 @@
     ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ
   </text>
 
-  <!-- Monumental Main Title -->
+  <!-- Monumental Main Title (Ancient Greek: Atlas of Concepts) -->
   <text x="560" y="152" text-anchor="middle"
         font-family="Didot, 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Garamond, Georgia, serif"
-        font-size="48" font-weight="600" letter-spacing="10" fill="#1D1915">
-    CONCEPT ATLAS
+        font-size="46" font-weight="600" letter-spacing="10" fill="#1D1915">
+    ΑΤΛΑΣ ΕΝΝΟΙΩΝ
   </text>
 
   <!-- Ornamental Rule with Diamond Rosette -->
@@ -77,9 +77,9 @@
 
   <!-- Classical Bilingual Subtitle -->
   <text x="560" y="212" text-anchor="middle"
-        font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Palatino Linotype', Georgia, serif"
-        font-size="17" letter-spacing="2.8" fill="#3B332A">
-    ΣΤΟΙΧΕΙΑ · 以概念为一等公民的个人知识图谱
+        font-family="'Palatino Linotype', 'Book Antiqua', 'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"
+        font-size="16.5" letter-spacing="2.6" fill="#3B332A">
+    CONCEPT ATLAS · 以概念为一等公民的个人知识图谱
   </text>
 
   <!-- Footer Motto -->

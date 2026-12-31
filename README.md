@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
-    <img alt="Concept Atlas — Ἀκαδημία · ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ" src="./assets/banner-light.svg" width="100%" />
+    <img alt="ΑΤΛΑΣ ΕΝΝΟΙΩΝ (Concept Atlas) — ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ" src="./assets/banner-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -18,18 +18,9 @@
 
 > *「不懂几何者，不得入内。」* — 柏拉图学园门楣铭文 · *Μηδεὶς ἀγεωμέτρητος εἰσίτω*
 
-<p align="center">
-  <img src="./assets/school-of-athens.jpg" alt="La Scuola di Atene — 拉斐尔《雅典学院》（1509–1511）" width="90%" />
-  <br />
-  <sub>
-    <em>La Scuola di Atene</em> · 拉斐尔《雅典学院》（1509–1511，梵蒂冈签字厅，公版名画）<br />
-    中央柏拉图指天（理念形式）、亚里士多德平指（经验世界），前景伏案沉思的赫拉克利特以<strong>米开朗琪罗</strong>为原型，右下欧几里得俯身持圆规作几何图。
-  </sub>
-</p>
+以**概念**为一等公民的个人知识图谱（*Ἄτλας Ἐννοιῶν*）。每个核心概念皆是一枚自包含的**概念胶囊**，在同一处收拢严谨定义、几何直觉、失效边界、零依赖数值验证脚本与交互式可视化实验。
 
-以**概念**为一等公民的个人知识图谱（*Στοιχεῖα*）。每个核心概念皆是一枚自包含的**概念胶囊**，在同一处收拢严谨定义、几何直觉、失效边界、零依赖数值验证脚本与交互式可视化实验。
-
-* **古典书阁阅览**：访问 [GitHub Pages 古典衬线首页](https://zheng-ao.github.io/concept-atlas/)，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗，并直达交互实验室。
+* **古典书阁阅览**：访问 [GitHub Pages 古典衬线首页](https://zheng-ao.github.io/concept-atlas/)，欣赏带先贤交互图注的拉斐尔《雅典学院》湿壁画，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗。
 * **仓库源码阅读**：直接在 GitHub 浏览各概念目录下的 `README.md`（原生渲染 LaTeX 公式）。
 * **交互式实验**：通过 GitHub Pages 访问带有 `index.html` 的概念目录，在线拖拽参数验证几何直觉。
 
@@ -119,5 +110,5 @@ concept-atlas/
 5. 提交前自动（或手动）运行 `python3 scripts/check_github_markdown.py` 通过硬约束校验。
 
 <p align="center">
-  <sub>❦ &nbsp; <em>Ἀκαδημία · Concept Atlas</em> &nbsp; ❦</sub>
+  <sub>❦ &nbsp; <em>Ἄτλας Ἐννοιῶν · Concept Atlas</em> &nbsp; ❦</sub>
 </p>
