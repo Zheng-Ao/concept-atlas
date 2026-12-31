@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>算术张量几何实时实验室 · Concept Atlas</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --border: #24324a;
+      --border-strong: #334768;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f59e0b;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --danger: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb span.sep { color: var(--text-dim); }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    h1 .sym {
+      color: var(--accent);
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.7);
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Mode Bar */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: rgba(11, 16, 27, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active[data-mode="hull"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .mode-tab.active[data-mode="twoerr"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      box-shadow: 0 3px 12px rgba(234, 88, 12, 0.28);
+    }
+
+    .formula-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(21, 30, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .formula-pill strong { color: var(--accent); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.94fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(21, 30, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+    }
+
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .regime-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .regime-badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    .regime-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .regime-badge.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: var(--danger);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-toggle input { display: none; }
+
+    .chip-toggle .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .chip-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1c283d;
+    }
+
+    .chip-toggle.active .swatch { opacity: 1; }
+
+    .canvas-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.12 / 1;
+      max-height: 600px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .canvas-panel canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 11px;
+      bottom: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.82);
+      border: 1px solid rgba(51, 71, 104, 0.55);
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint strong { color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .experiments {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .experiments { grid-template-columns: 1fr; }
+    }
+
+    .exp-btn {
+      text-align: left;
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .exp-btn .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .exp-btn .exp-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel { padding: 15px 16px; }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coord-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .control-group { margin-bottom: 11px; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2c44;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-primary.active {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border-color: rgba(167, 139, 250, 0.65);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-cell {
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-cell .k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-cell .v {
+      font-family: var(--mono);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .metric-cell .sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .metric-cell.accent .v { color: var(--accent); }
+    .metric-cell.green .v { color: var(--green); }
+    .metric-cell.gold .v { color: var(--gold); }
+    .metric-cell.violet .v { color: var(--violet); }
+    .metric-cell.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .metric-cell.danger .v { color: var(--danger); }
+
+    .chart-wrap {
+      width: 100%;
+      height: 122px;
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .chart-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .insight-box {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.48;
+    }
+
+    .insight-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="breadcrumb">
+          <span>Concept Atlas</span>
+          <span class="sep">/</span>
+          <span>Interactive Lab</span>
+        </div>
+        <h1>算术张量几何实时实验室 <span class="sym">Δ(I) &amp; Two-Error Stability</span></h1>
+        <p class="subtitle">平面张量凸包半周长定价 · Crofton 平均宽度积分 · 阿基米德与 2-进双误差隔离带</p>
+      </div>
+      <div class="header-actions">
+        <a id="readmeLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas/blob/main/concepts/arithmetic-tensor-geometry/README.md" target="_blank" rel="noopener">查看概念笔记 README</a>
+        <a id="atlasLink" class="pill-link" href="https://zheng-ao.github.io/concept-atlas/" target="_blank" rel="noopener">返回在线阅览页</a>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="hull" type="button">📐 平面凸包定价 · 半周长 Δ(I) &amp; Crofton</button>
+        <button class="mode-tab" data-mode="twoerr" type="button">⚖️ 双误差稳定 · 欧氏 + 2-进隔离带</button>
+      </div>
+      <div id="formulaPill" class="formula-pill">
+        <strong>w(D_I(d)) = Δ(I) · log₂ d</strong> &nbsp;·&nbsp; Δ(I) = ½ Perimeter(conv(I)) = (π/2)·E_θ[width_θ(I)]
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Left Stage -->
+      <section class="card stage-card">
+        <div class="stage-topbar">
+          <div id="regimeBadge" class="regime-badge">
+            <span class="dot"></span>
+            <span id="regimeText">单位等边三角形 · 共享 1 比特代价 = 1.500</span>
+          </div>
+          <div id="hullLayers" class="layer-toggles">
+            <label class="chip-toggle active" data-layer="crofton">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#a78bfa"></span>Crofton 投影扫描
+            </label>
+            <label class="chip-toggle active" data-layer="mst">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#f59e0b"></span>最小生成树 MST
+            </label>
+            <label class="chip-toggle active" data-layer="edges">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#38bdf8"></span>凸包边长标注
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode A Canvas -->
+        <div id="stageHull" class="canvas-panel">
+          <canvas id="canvasHull"></canvas>
+          <div class="canvas-hint">
+            拖动白色张量站点 <strong>x, y, w…</strong>；把点拖入凸包内部观察半周长<strong>完全不变</strong>
+          </div>
+        </div>
+
+        <!-- Mode B Canvas -->
+        <div id="stageTwoErr" class="canvas-panel hidden">
+          <canvas id="canvasTwoErr"></canvas>
+          <div class="canvas-hint">
+            拖动右侧滑块观察 <strong>Y = Z + G + L</strong> 中 <strong>2⁻ᵇ 精度</strong>与 <strong>2^q 整除模长</strong> 之间的安全隔离带
+          </div>
+        </div>
+
+        <div id="legendHull" class="legend-inline">
+          <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span>凸包边界（半周长 Δ(I)）</span>
+          <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>最小生成树（MST 连线）</span>
+          <span class="legend-item"><span class="legend-line" style="background:#a78bfa"></span>Crofton 投影方向与宽度 width_θ</span>
+          <span class="legend-item"><span class="legend-line" style="background:#34d399"></span>凸包内部站点（额外代价 = 0）</span>
+        </div>
+
+        <div id="legendTwoErr" class="legend-inline hidden">
+          <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span>Z 的二进精度格点 2⁻ᵇℤ</span>
+          <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>G 的 2-进整除跳步 2^qℤ</span>
+          <span class="legend-item"><span class="legend-line" style="background:#34d399"></span>隔离护城河 (q − b 比特)</span>
+          <span class="legend-item"><span class="legend-line" style="background:#fb7185"></span>放大欧氏误差 2ᵇ·‖L‖</span>
+        </div>
+
+        <div class="experiments">
+          <button class="exp-btn" id="expTriangle" type="button">
+            <span class="exp-tag">实验 1 · 三角形多付 +0.5 比特</span>
+            <span class="exp-desc">对比单位线段（Δ=1）与等边三角形（Δ=1.5），拖 w 压回底边看余量归零。</span>
+          </button>
+          <button class="exp-btn" id="expInterior" type="button">
+            <span class="exp-tag">实验 2 · 凸包内点“零成本”</span>
+            <span class="exp-desc">在单位正方形内部放第 5 个站点，验证任何方向投影宽度与 Δ(I) 纹丝不动。</span>
+          </button>
+          <button class="exp-btn" id="expMoatBreak" type="button">
+            <span class="exp-tag">实验 3 · 击穿 b/q 隔离生死线</span>
+            <span class="exp-desc">切到双误差沙盒并推高小数位 b ≥ q，直击隔离带归零与下界失效。</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <!-- Mode A Controls & Telemetry -->
+        <div id="sideHull">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>张量站点与共享比特配置</span>
+              <span class="coord-pill" id="siteCountPill">|I| = 3 站点</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="bitsSlider">共享维度 <strong>d = 2ᵏ</strong> (<span id="dimText">d = 2</span>)</label>
+                <span class="control-val" id="bitsVal">1 bit</span>
+              </div>
+              <input id="bitsSlider" type="range" min="1" max="4" step="1" value="1" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="angleSlider">Crofton 投影扫描角 <strong>θ</strong></label>
+                <span class="control-val" id="angleVal">35°</span>
+              </div>
+              <input id="angleSlider" type="range" min="0" max="180" step="1" value="35" />
+            </div>
+
+            <div class="action-row">
+              <button id="sweepBtn" class="btn btn-primary" type="button">▶ 自动旋转扫描 θ</button>
+              <button id="addSiteBtn" class="btn" type="button">+ 添加站点</button>
+            </div>
+            <div class="action-row" style="margin-top:6px">
+              <button id="removeSiteBtn" class="btn" type="button">− 移除末站点</button>
+              <button id="resetHullBtn" class="btn" type="button">重置等边三角形</button>
+            </div>
+
+            <div class="presets">
+              <button class="preset-btn" data-hull="wire" type="button">单导线 (Δ=1.0)</button>
+              <button class="preset-btn" data-hull="tri" type="button">单位等边三角形 (Δ=1.5)</button>
+              <button class="preset-btn" data-hull="collinear" type="button">共线三点 (Δ=1.0)</button>
+              <button class="preset-btn" data-hull="square" type="button">单位正方形 (Δ=2.0)</button>
+              <button class="preset-btn" data-hull="interior" type="button">正方形+内点 (Δ=2.0)</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>几何定价与 Crofton 积分验证</span>
+              <span class="coord-pill" id="hullVertsPill">凸包顶点 3 / 3</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell accent">
+                <div class="k"><span>凸包半周长 Δ(I)</span><span>单比特价</span></div>
+                <div class="v" id="deltaVal">1.500</div>
+                <div class="sub" id="perimSub">周长 Perimeter = 3.000</div>
+              </div>
+              <div class="metric-cell green">
+                <div class="k"><span>总几何代价 w(Y)</span><span>Δ·log₂d</span></div>
+                <div class="v" id="totalCostVal">1.500</div>
+                <div class="sub" id="extraSub">相对 xy 导线余量 +0.500</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span>最小生成树 MST</span><span>实体连线</span></div>
+                <div class="v" id="mstVal">2.000</div>
+                <div class="sub">总满足 Δ(I) ≤ MST(I)</div>
+              </div>
+              <div class="metric-cell violet">
+                <div class="k"><span>当前投影 (π/2)·w_θ</span><span>Crofton</span></div>
+                <div class="v" id="croftonNowVal">1.545</div>
+                <div class="sub" id="croftonAvgSub">全角积分均值 = 1.500</div>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="croftonChart"></canvas>
+            </div>
+
+            <div class="insight-box" id="hullInsight">
+              单位等边三角形共享 1 比特的几何代价为 <strong>1.500</strong>（大于单导线 1.000，小于 MST 连线 2.000）；Crofton 全方向平均宽度精确吻合半周长。
+            </div>
+          </section>
+        </div>
+
+        <!-- Mode B Controls & Telemetry -->
+        <div id="sideTwoErr" class="hidden">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>双误差逼近参数 (Y = Z + G + L)</span>
+              <span class="coord-pill" id="moatPill">护城河 +9 bits</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="bSlider">Z 二进制小数位 <strong>b</strong> (Z ∈ 2⁻ᵇℤ)</label>
+                <span class="control-val" id="bVal">3 bits</span>
+              </div>
+              <input id="bSlider" type="range" min="0" max="14" step="1" value="3" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="qSlider">G 的 2-进同余指数 <strong>q</strong> (G ∈ 2^qℤ)</label>
+                <span class="control-val" id="qVal">12 bits</span>
+              </div>
+              <input id="qSlider" type="range" min="2" max="16" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="epsSlider">相对欧氏误差 <strong>‖L‖ / ‖Y‖</strong></label>
+                <span class="control-val" id="epsVal">0.05</span>
+              </div>
+              <input id="epsSlider" type="range" min="0.00" max="1.20" step="0.01" value="0.05" />
+            </div>
+
+            <div class="presets">
+              <button class="preset-btn" data-te="safe" type="button">安全区 (b=3, q=12, ε=0.05)</button>
+              <button class="preset-btn" data-te="euclid_break" type="button">欧氏误差击穿 (ε=1.05)</button>
+              <button class="preset-btn" data-te="ratio_break" type="button">违背 b/q→0 (b=11, q=8)</button>
+              <button class="preset-btn" data-te="border" type="button">临界边缘 (b=7, q=8, ε=0.15)</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>算术稳定性诊断</span>
+              <span class="coord-pill" id="teRatioPill">b / q = 0.25</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell green" id="moatCell">
+                <div class="k"><span>比特隔离带 q − b</span><span>需 ≫ 0</span></div>
+                <div class="v" id="moatVal">+9 bits</div>
+                <div class="sub" id="moatSub">模/精度比 2^(q−b) = 512×</div>
+              </div>
+              <div class="metric-cell accent" id="ampCell">
+                <div class="k"><span>整数化误差 2ᵇ·ε</span><span>vs 2^q</span></div>
+                <div class="v" id="ampVal">0.40</div>
+                <div class="sub" id="ampSub">2-进模长 2^q = 4096</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span>2-进不可见步长</span><span>G ∈ 2^qℤ</span></div>
+                <div class="v" id="qStepVal">4096</div>
+                <div class="sub">模 2^q 下 G ≡ 0</div>
+              </div>
+              <div class="metric-cell violet">
+                <div class="k"><span>Z 最小分辨率</span><span>2⁻ᵇ</span></div>
+                <div class="v" id="bStepVal">0.125</div>
+                <div class="sub">小数越细越易放大 L</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="twoErrInsight">
+              当 <strong>b ≪ q</strong> 且 <strong>‖L‖ ≪ 1</strong> 时，欧氏小扰动与 2^q 整除跳步之间隔着宽阔的 <strong>9 比特隔离护城河</strong>，两者无法串通抵消，因此凸包半周长下界稳如磐石。
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- DOM Refs ----------
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const formulaPill = document.getElementById('formulaPill');
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeText = document.getElementById('regimeText');
+      const hullLayers = document.getElementById('hullLayers');
+
+      const stageHull = document.getElementById('stageHull');
+      const stageTwoErr = document.getElementById('stageTwoErr');
+      const legendHull = document.getElementById('legendHull');
+      const legendTwoErr = document.getElementById('legendTwoErr');
+      const sideHull = document.getElementById('sideHull');
+      const sideTwoErr = document.getElementById('sideTwoErr');
+
+      const canvasHull = document.getElementById('canvasHull');
+      const croftonChart = document.getElementById('croftonChart');
+      const canvasTwoErr = document.getElementById('canvasTwoErr');
+
+      // Mode A controls
+      const bitsSlider = document.getElementById('bitsSlider');
+      const bitsVal = document.getElementById('bitsVal');
+      const dimText = document.getElementById('dimText');
+      const angleSlider = document.getElementById('angleSlider');
+      const angleVal = document.getElementById('angleVal');
+      const sweepBtn = document.getElementById('sweepBtn');
+      const addSiteBtn = document.getElementById('addSiteBtn');
+      const removeSiteBtn = document.getElementById('removeSiteBtn');
+      const resetHullBtn = document.getElementById('resetHullBtn');
+
+      const siteCountPill = document.getElementById('siteCountPill');
+      const hullVertsPill = document.getElementById('hullVertsPill');
+      const deltaVal = document.getElementById('deltaVal');
+      const perimSub = document.getElementById('perimSub');
+      const totalCostVal = document.getElementById('totalCostVal');
+      const extraSub = document.getElementById('extraSub');
+      const mstVal = document.getElementById('mstVal');
+      const croftonNowVal = document.getElementById('croftonNowVal');
+      const croftonAvgSub = document.getElementById('croftonAvgSub');
+      const hullInsight = document.getElementById('hullInsight');
+
+      // Mode B controls
+      const bSlider = document.getElementById('bSlider');
+      const bVal = document.getElementById('bVal');
+      const qSlider = document.getElementById('qSlider');
+      const qVal = document.getElementById('qVal');
+      const epsSlider = document.getElementById('epsSlider');
+      const epsVal = document.getElementById('epsVal');
+      const moatPill = document.getElementById('moatPill');
+      const teRatioPill = document.getElementById('teRatioPill');
+      const moatCell = document.getElementById('moatCell');
+      const moatVal = document.getElementById('moatVal');
+      const moatSub = document.getElementById('moatSub');
+      const ampCell = document.getElementById('ampCell');
+      const ampVal = document.getElementById('ampVal');
+      const ampSub = document.getElementById('ampSub');
+      const qStepVal = document.getElementById('qStepVal');
+      const bStepVal = document.getElementById('bStepVal');
+      const twoErrInsight = document.getElementById('twoErrInsight');
+
+      const SITE_NAMES = ['x', 'y', 'w', 'u', 'v', 'z'];
+      const WORLD = 1.48;
+
+      const PRESETS = {
+        wire: [[-0.5, 0], [0.5, 0]],
+        tri: [[-0.5, -0.288675], [0.5, -0.288675], [0, 0.57735]],
+        collinear: [[-0.5, 0], [0.5, 0], [0.0, 0.0]],
+        square: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]],
+        interior: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0.08, 0.05]]
+      };
+
+      const app = {
+        mode: 'hull',
+        hull: {
+          sites: PRESETS.tri.map((p) => [...p]),
+          bits: 1,
+          thetaDeg: 35,
+          sweeping: false,
+          dragIdx: -1,
+          hoverIdx: -1,
+          layers: { crofton: true, mst: true, edges: true }
+        },
+        te: {
+          b: 3,
+          q: 12,
+          eps: 0.05
+        }
+      };
+
+      // ---------- Geometry Algorithms ----------
+      function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+      function cross(o, a, b) {
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      }
+
+      // Andrew's Monotone Chain convex hull (returns indices into pts, CCW order)
+      function convexHullIndices(pts) {
+        const n = pts.length;
+        if (n <= 1) return pts.map((_, i) => i);
+        const order = pts.map((_, i) => i).sort((i, j) =>
+          pts[i][0] !== pts[j][0] ? pts[i][0] - pts[j][0] : pts[i][1] - pts[j][1]
+        );
+
+        const lower = [];
+        for (const i of order) {
+          while (lower.length >= 2 && cross(pts[lower[lower.length - 2]], pts[lower[lower.length - 1]], pts[i]) <= 1e-9) {
+            lower.pop();
+          }
+          lower.push(i);
+        }
+        const upper = [];
+        for (let k = order.length - 1; k >= 0; k--) {
+          const i = order[k];
+          while (upper.length >= 2 && cross(pts[upper[upper.length - 2]], pts[upper[upper.length - 1]], pts[i]) <= 1e-9) {
+            upper.pop();
+          }
+          upper.push(i);
+        }
+        lower.pop();
+        upper.pop();
+        const hull = lower.concat(upper);
+        // Handle completely collinear points cleanly: return two extreme endpoints
+        if (hull.length === 0) return [order[0], order[order.length - 1]];
+        return hull;
+      }
+
+      function hullHalfPerimeter(pts, hullIdx) {
+        if (hullIdx.length <= 1) return 0;
+        if (hullIdx.length === 2) return dist(pts[hullIdx[0]], pts[hullIdx[1]]);
+        let perim = 0;
+        for (let i = 0; i < hullIdx.length; i++) {
+          perim += dist(pts[hullIdx[i]], pts[hullIdx[(i + 1) % hullIdx.length]]);
+        }
+        return 0.5 * perim;
+      }
+
+      // Prim's Minimum Spanning Tree
+      function computeMST(pts) {
+        const n = pts.length;
+        if (n <= 1) return { edges: [], total: 0 };
+        const used = new Array(n).fill(false);
+        used[0] = true;
+        const edges = [];
+        let total = 0;
+        for (let step = 0; step < n - 1; step++) {
+          let bestU = -1, bestV = -1, bestD = Infinity;
+          for (let u = 0; u < n; u++) {
+            if (!used[u]) continue;
+            for (let v = 0; v < n; v++) {
+              if (used[v]) continue;
+              const d = dist(pts[u], pts[v]);
+              if (d < bestD) { bestD = d; bestU = u; bestV = v; }
+            }
+          }
+          if (bestV === -1) break;
+          used[bestV] = true;
+          edges.push([bestU, bestV, bestD]);
+          total += bestD;
+        }
+        return { edges, total };
+      }
+
+      function widthAtAngle(pts, thetaRad) {
+        const ux = Math.cos(thetaRad), uy = Math.sin(thetaRad);
+        let mn = Infinity, mx = -Infinity;
+        for (const p of pts) {
+          const proj = p[0] * ux + p[1] * uy;
+          if (proj < mn) mn = proj;
+          if (proj > mx) mx = proj;
+        }
+        return { min: mn, max: mx, width: mx - mn };
+      }
+
+      // ---------- Canvas Helper ----------
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        if (w < 8 || h < 8) return null;
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      // ---------- Render Mode A: Planar Convex Hull Pricing ----------
+      function renderHull() {
+        const s = setupHiDPI(canvasHull);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const scale = Math.min(w, h) / (2 * WORLD);
+        const cx = w / 2, cy = h / 2;
+        const toC = (wx, wy) => [cx + wx * scale, cy - wy * scale];
+
+        const pts = app.hull.sites;
+        const hullIdx = convexHullIndices(pts);
+        const hullSet = new Set(hullIdx);
+        const delta = hullHalfPerimeter(pts, hullIdx);
+        const mst = computeMST(pts);
+        const thetaRad = (app.hull.thetaDeg * Math.PI) / 180;
+        const wNow = widthAtAngle(pts, thetaRad);
+
+        // Background subtle grid (step = 0.5)
+        for (let k = -3; k <= 3; k++) {
+          const g = k * 0.5;
+          const [gx] = toC(g, 0);
+          const [, gy] = toC(0, g);
+          ctx.strokeStyle = k === 0 ? 'rgba(148, 163, 184, 0.25)' : 'rgba(51, 71, 104, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // 1. Crofton projection sweep axis & drop lines
+        if (app.hull.layers.crofton) {
+          const ux = Math.cos(thetaRad), uy = Math.sin(thetaRad);
+          const nx = -uy, ny = ux;
+          // Place projection line slightly offset away from centroid so it stays clear
+          const axisOffset = -1.16;
+          const axBaseX = nx * axisOffset, axBaseY = ny * axisOffset;
+          const [laX, laY] = toC(axBaseX - ux * 1.4, axBaseY - uy * 1.4);
+          const [lbX, lbY] = toC(axBaseX + ux * 1.4, axBaseY + uy * 1.4);
+
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.32)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(laX, laY); ctx.lineTo(lbX, lbY); ctx.stroke();
+
+          // Drop perpendicular lines from every site onto projection axis
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.38)';
+          ctx.lineWidth = 1;
+          for (const p of pts) {
+            const proj = p[0] * ux + p[1] * uy;
+            const [px, py] = toC(p[0], p[1]);
+            const [qx, qy] = toC(axBaseX + ux * proj, axBaseY + uy * proj);
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          // Highlighted width_theta span segment
+          const [s1x, s1y] = toC(axBaseX + ux * wNow.min, axBaseY + uy * wNow.min);
+          const [s2x, s2y] = toC(axBaseX + ux * wNow.max, axBaseY + uy * wNow.max);
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(s1x, s1y); ctx.lineTo(s2x, s2y); ctx.stroke();
+
+          // Width label
+          const midX = (s1x + s2x) / 2, midY = (s1y + s2y) / 2;
+          ctx.fillStyle = '#ddd6fe';
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`w_θ = ${wNow.width.toFixed(3)}`, midX, midY - 10);
+        }
+
+        // 2. Convex Hull Polygon / Segment
+        if (hullIdx.length >= 2) {
+          ctx.beginPath();
+          hullIdx.forEach((idx, k) => {
+            const [px, py] = toC(pts[idx][0], pts[idx][1]);
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          if (hullIdx.length >= 3) {
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
+            ctx.fill();
+          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // Edge length labels on hull
+          if (app.hull.layers.edges) {
+            const edgeCount = hullIdx.length === 2 ? 1 : hullIdx.length;
+            ctx.font = '600 11px ui-monospace, monospace';
+            ctx.fillStyle = '#bae6fd';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let k = 0; k < edgeCount; k++) {
+              const a = pts[hullIdx[k]];
+              const b = pts[hullIdx[(k + 1) % hullIdx.length]];
+              const d = dist(a, b);
+              const [mx, my] = toC((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+              const dx = b[0] - a[0], dy = b[1] - a[1];
+              const len = Math.max(1e-6, Math.hypot(dx, dy));
+              // Push label slightly outward (for CCW hull, outward normal is (dy, -dx))
+              const ox = (dy / len) * 14;
+              const oy = (dx / len) * 14;
+              ctx.fillText(d.toFixed(2), mx + ox, my + oy);
+            }
+          }
+        }
+
+        // 3. Minimum Spanning Tree overlay
+        if (app.hull.layers.mst && mst.edges.length > 0) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          ctx.lineWidth = 2;
+          for (const [u, v] of mst.edges) {
+            const [x1, y1] = toC(pts[u][0], pts[u][1]);
+            const [x2, y2] = toC(pts[v][0], pts[v][1]);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 4. Draggable Tensor Sites
+        pts.forEach((p, idx) => {
+          const [px, py] = toC(p[0], p[1]);
+          const isHull = hullSet.has(idx);
+          const isActive = app.hull.dragIdx === idx || app.hull.hoverIdx === idx;
+          const rGlow = isActive ? 17 : 12;
+
+          const g = ctx.createRadialGradient(px, py, 2, px, py, rGlow);
+          g.addColorStop(0, isHull ? 'rgba(255,255,255,0.72)' : 'rgba(52,211,153,0.75)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(px, py, rGlow, 0, Math.PI * 2); ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(px, py, 7, 0, Math.PI * 2);
+          ctx.fillStyle = isHull ? '#ffffff' : '#34d399';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0b101b';
+          ctx.stroke();
+
+          ctx.fillStyle = isHull ? '#f8fafc' : '#a7f3d0';
+          ctx.font = '700 13px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(SITE_NAMES[idx] || `p${idx + 1}`, px + 10, py - 8);
+        });
+
+        ctx.restore();
+
+        // Compute Crofton integral curve & exact numerical average
+        const samples = 180;
+        const curve = [];
+        let sumNorm = 0;
+        for (let k = 0; k < samples; k++) {
+          const th = (k / samples) * Math.PI;
+          const val = (Math.PI / 2) * widthAtAngle(pts, th).width;
+          curve.push(val);
+          sumNorm += val;
+        }
+        const croftonMean = sumNorm / samples;
+        const normNow = (Math.PI / 2) * wNow.width;
+        const totalCost = delta * app.hull.bits;
+        const xyDist = pts.length >= 2 ? dist(pts[0], pts[1]) : 0;
+        const detour = Math.max(0, delta - xyDist);
+        const interiorCount = pts.length - hullIdx.length;
+
+        // Telemetry updates
+        siteCountPill.textContent = `|I| = ${pts.length} 站点`;
+        hullVertsPill.textContent = interiorCount > 0
+          ? `凸包顶点 ${hullIdx.length}/${pts.length} (${interiorCount}内点)`
+          : `凸包顶点 ${hullIdx.length} / ${pts.length}`;
+        deltaVal.textContent = delta.toFixed(3);
+        perimSub.textContent = `凸包周长 = ${(2 * delta).toFixed(3)}`;
+        totalCostVal.textContent = totalCost.toFixed(3);
+        extraSub.textContent = pts.length === 2
+          ? '两点导线代价即欧氏距离'
+          : `相对 xy 导线余量 +${detour.toFixed(3)}/bit`;
+        mstVal.textContent = mst.total.toFixed(3);
+        croftonNowVal.textContent = normNow.toFixed(3);
+        croftonAvgSub.textContent = `全角均值 = ${croftonMean.toFixed(3)} (≈ Δ)`;
+
+        regimeBadge.className = 'regime-badge';
+        if (interiorCount > 0) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `含 ${interiorCount} 个凸包内部点 · 顺路共享零额外代价`;
+          hullInsight.innerHTML =
+            `<strong>绿色点落在凸包内部：</strong>在任何投影方向 θ 上它都不改变极值跨度，因此共享指标多抄一份给凸包内部点时，半周长代价 <strong>Δ(I) = ${delta.toFixed(3)}</strong> 完全不变！`;
+        } else if (pts.length === 2) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `单导线 Wire · 代价 = 距离 × 比特 = ${totalCost.toFixed(3)}`;
+          hullInsight.innerHTML =
+            `<strong>两点导线（|I|=2）：</strong>凸包退化为线段，半周长即欧氏距离 <strong>${delta.toFixed(3)}</strong>；距离为 1 时，w(D_I(d)) 恰好等于矩阵的 <strong>log₂ rank</strong>。`;
+        } else if (detour < 0.015) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `近共线退化 · 额外绕行代价 ≈ 0`;
+          hullInsight.innerHTML =
+            `<strong>共线退化情形：</strong>所有站点落在同一条直线上，半周长等于两端点距离 <strong>${delta.toFixed(3)}</strong>，多点共享不再产生额外绕行代价。`;
+        } else {
+          regimeText.textContent = `${hullIdx.length} 边形凸包 · 共享 ${app.hull.bits} bit 代价 = ${totalCost.toFixed(3)}`;
+          hullInsight.innerHTML =
+            `<strong>几何定价对比：</strong>凸包半周长 <strong>Δ = ${delta.toFixed(3)}</strong>（全方向 Crofton 平均宽度），严格小于物理连线 <strong>MST = ${mst.total.toFixed(3)}</strong>，反映信息切分下界。`;
+        }
+
+        renderCroftonChart(curve, croftonMean, app.hull.thetaDeg);
+      }
+
+      function renderCroftonChart(curve, meanVal, curDeg) {
+        const s = setupHiDPI(croftonChart);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const padL = 34, padR = 12, padT = 18, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxY = Math.max(2.2, ...curve) * 1.12;
+
+        const toX = (deg) => padL + (deg / 180) * pw;
+        const toY = (v) => padT + ph - (v / maxY) * ph;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('— (π/2)·width_θ(I)', padL + 2, 10);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('--- 均值 = Δ(I)', padL + 126, 10);
+
+        // Mean line = Delta(I)
+        const ym = toY(meanVal);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(padL, ym); ctx.lineTo(padL + pw, ym); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Curve
+        ctx.beginPath();
+        curve.forEach((v, i) => {
+          const x = toX(i), y = toY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Current angle marker
+        const idx = Math.min(curve.length - 1, Math.max(0, Math.round(curDeg)));
+        const mx = toX(curDeg), my = toY(curve[idx]);
+        ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+
+        // Axis ticks
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(maxY.toFixed(1), padL - 5, padT + 4);
+        ctx.fillText(meanVal.toFixed(2), padL - 5, ym);
+        ctx.fillText('0', padL - 5, padT + ph);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [0, 60, 120, 180].forEach((d) => ctx.fillText(`${d}°`, toX(d), padT + ph + 4));
+        ctx.restore();
+      }
+
+      // ---------- Render Mode B: Two-Error Isolation Ladder ----------
+      function renderTwoErr() {
+        const s = setupHiDPI(canvasTwoErr);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const { b, q, eps } = app.te;
+
+        const moat = q - b;
+        const ratio = b / q;
+        const ampErr = Math.pow(2, b) * eps;
+        const mod2q = Math.pow(2, q);
+        const euclidBroken = eps >= 0.99;
+        const ratioBroken = moat <= 0 || ampErr >= mod2q * 0.5;
+        const safe = !euclidBroken && !ratioBroken && ratio <= 0.65 && eps <= 0.35;
+
+        // Bit-scale ladder from -15 to +17
+        const minBit = -15, maxBit = 17;
+        const padL = 44, padR = 32;
+        const ladderY = h * 0.36;
+        const ladderW = w - padL - padR;
+        const bitToX = (k) => padL + ((k - minBit) / (maxBit - minBit)) * ladderW;
+
+        // Title inside canvas
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 14px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('对数比特标尺（log₂ 尺度）：实数小数精度 vs 2-进整除模长', padL, 34);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText('目标分解：Y = Z + G + L   (Z ∈ 2⁻ᵇℤ, G ∈ 2^qℤ, ‖L‖/‖Y‖ = ε)', padL, 54);
+
+        // Region 1: Z fractional precision [-b, 0]
+        const xNegB = bitToX(-b);
+        const xZero = bitToX(0);
+        const xPosB = bitToX(b);
+        const xPosQ = bitToX(q);
+        const xEnd = bitToX(maxBit);
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.fillRect(xNegB, ladderY - 38, xZero - xNegB, 76);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.strokeRect(xNegB, ladderY - 38, xZero - xNegB, 76);
+
+        // Region 2: G 2-adic jump region [q, maxBit]
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.fillRect(xPosQ, ladderY - 38, xEnd - xPosQ, 76);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+        ctx.strokeRect(xPosQ, ladderY - 38, xEnd - xPosQ, 76);
+
+        // Region 3: Isolation Moat [b, q] (after 2^b scaling, Z becomes integer while G sits at 2^q)
+        if (moat > 0) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+          ctx.fillRect(xPosB, ladderY - 30, xPosQ - xPosB, 60);
+          ctx.strokeStyle = '#34d399';
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(xPosB, ladderY - 30, xPosQ - xPosB, 60);
+          ctx.setLineDash([]);
+        } else {
+          // Overlap danger zone!
+          const ox1 = Math.min(xPosB, xPosQ), ox2 = Math.max(xPosB, xPosQ);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+          ctx.fillRect(ox1, ladderY - 42, Math.max(12, ox2 - ox1), 84);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ox1, ladderY - 42, Math.max(12, ox2 - ox1), 84);
+        }
+
+        // Main axis line
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, ladderY); ctx.lineTo(padL + ladderW, ladderY); ctx.stroke();
+
+        // Bit ticks
+        ctx.font = '10.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        for (let k = -14; k <= 16; k += 2) {
+          const x = bitToX(k);
+          ctx.strokeStyle = k === 0 ? '#ffffff' : 'rgba(148,163,184,0.35)';
+          ctx.lineWidth = k === 0 ? 2 : 1;
+          ctx.beginPath(); ctx.moveTo(x, ladderY - 6); ctx.lineTo(x, ladderY + 6); ctx.stroke();
+          ctx.fillStyle = k === 0 ? '#ffffff' : '#64748b';
+          ctx.fillText(k === 0 ? '2⁰=1' : `${k}`, x, ladderY + 52);
+        }
+
+        // Key Beacons
+        function drawBeacon(bitPos, label, sub, col, yOff) {
+          const x = bitToX(bitPos);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(x, ladderY - 44); ctx.lineTo(x, ladderY + 40); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, ladderY, 5, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.fillStyle = col;
+          ctx.font = '700 11.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, ladderY + yOff);
+          if (sub) {
+            ctx.font = '10.5px ui-monospace, monospace';
+            ctx.fillText(sub, x, ladderY + yOff + 14);
+          }
+        }
+
+        drawBeacon(-b, `2⁻ᵇ (b=${b})`, 'Z 精度', '#38bdf8', -64);
+        drawBeacon(q, `2^q (q=${q})`, 'G 整除模', '#f59e0b', -64);
+
+        // Amplified Euclidean Error marker log2(2^b * eps)
+        if (eps > 1e-4) {
+          const logAmp = Math.max(minBit + 0.5, Math.min(maxBit - 0.5, b + Math.log2(eps)));
+          const xAmp = bitToX(logAmp);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(bitToX(minBit), ladderY + 18); ctx.lineTo(xAmp, ladderY + 18); ctx.stroke();
+          ctx.beginPath(); ctx.arc(xAmp, ladderY + 18, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fb7185'; ctx.fill();
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`2ᵇ·ε ≈ ${ampErr < 100 ? ampErr.toFixed(2) : ampErr.toExponential(1)}`, xAmp, ladderY + 34);
+        }
+
+        // Bottom Diagnostic Panel: Concrete 3-site GHZ Tensor Stability Box
+        const boxX = padL, boxY = h * 0.58, boxW = ladderW, boxH = h * 0.31;
+        ctx.fillStyle = safe ? 'rgba(16, 185, 129, 0.09)' : (euclidBroken || ratioBroken ? 'rgba(244, 63, 94, 0.12)' : 'rgba(245, 158, 11, 0.1)');
+        ctx.strokeStyle = safe ? 'rgba(52, 211, 153, 0.5)' : (euclidBroken || ratioBroken ? 'rgba(244, 63, 94, 0.6)' : 'rgba(245, 158, 11, 0.55)');
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13.5px -apple-system, sans-serif';
+        const statusHeading = euclidBroken
+          ? '✗ 欧氏误差击穿：可直接令 Z = 0, G = 0, L = Y 逃避下界！'
+          : (ratioBroken
+            ? '✗ 隔离护城河坍塌（b ≥ q 或 2ᵇ·ε 撞穿 2^q）：实数误差与 2-进模长混叠！'
+            : (safe
+              ? '✓ 双误差隔离带稳固：任何 Wire 逼近仍须付出 ≥ 3n/2 − o(n) 比特代价'
+              : '⚠ 逼近临界区：b/q 偏高或 ε 偏大，隔离余量正在快速收窄'));
+        ctx.fillText(statusHeading, boxX + 16, boxY + 28);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText(`乘以 2ᵇ 整数化：2ᵇ·Y = (2ᵇ·Z ∈ ℤ) + (2ᵇ·G ∈ 2^(b+q)ℤ) + (2ᵇ·L, 规模 ${ampErr.toFixed(2)})`, boxX + 16, boxY + 54);
+        ctx.fillText(`对比：有效模长保护墙 2^q = ${mod2q}  |  当前隔离护城河 = ${moat >= 0 ? '+' : ''}${moat} bits  |  比值 b/q = ${ratio.toFixed(2)}`, boxX + 16, boxY + 76);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px -apple-system, sans-serif';
+        const explainLine = euclidBroken
+          ? '当 ‖L‖/‖Y‖ ≥ 1 时，仅靠实数误差 L 就能吃掉整个目标张量 Y，无需任何导线。'
+          : (ratioBroken
+            ? '违背 b/q → 0：把小数乘成整数后，原本微小的误差或精度格点足以跨越 2^q 同余壁垒，使两种误差互相掩护抵消。'
+            : '因为 ε 很小无法抹平 Y=1，且 2^q 极大在模 2^q 下无法伪造小整数 1，所以 Z 必须老实复现张量的几何共享结构！');
+        ctx.fillText(explainLine, boxX + 16, boxY + 104);
+
+        ctx.restore();
+
+        // Sidebar Telemetry updates
+        moatPill.textContent = `护城河 ${moat >= 0 ? '+' : ''}${moat} bits`;
+        teRatioPill.textContent = `b / q = ${ratio.toFixed(2)}`;
+        moatVal.textContent = `${moat >= 0 ? '+' : ''}${moat} bits`;
+        moatSub.textContent = moat >= 0
+          ? `分离倍率 2^(q−b) = ${Math.pow(2, moat)}×`
+          : `已重叠倒挂 ${Math.abs(moat)} bits！`;
+        ampVal.textContent = ampErr < 1000 ? ampErr.toFixed(2) : ampErr.toExponential(1);
+        ampSub.textContent = `对比 2^q = ${mod2q}`;
+        qStepVal.textContent = String(mod2q);
+        bStepVal.textContent = Math.pow(2, -b).toFixed(b <= 4 ? 3 : 5);
+
+        moatCell.classList.toggle('danger', moat <= 0);
+        ampCell.classList.toggle('danger', euclidBroken || ampErr >= mod2q * 0.5);
+
+        regimeBadge.className = 'regime-badge';
+        if (euclidBroken) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = '欧氏误差击穿 (‖L‖/‖Y‖ ≥ 1，下界失效)';
+          twoErrInsight.innerHTML =
+            `<strong>欧氏误差过大：</strong>允许的相对误差已达 <strong>${eps.toFixed(2)}</strong>，直接取 Z = 0 就能用 L = Y 吃掉整个张量，几何下界彻底失效。`;
+        } else if (ratioBroken) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `隔离带崩塌 (b=${b}, q=${q}，违背 b/q → 0)`;
+          twoErrInsight.innerHTML =
+            `<strong>击穿 b/q → 0 生死线：</strong>小数精度 b 追上甚至超过 2-进指数 q，隔离护城河归零，实数逼近与 2-进整除误差发生混叠，下界不再受保护！`;
+        } else if (!safe) {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `临界边缘 (b/q = ${ratio.toFixed(2)}，护城河偏窄)`;
+          twoErrInsight.innerHTML =
+            `<strong>隔离带偏窄：</strong>当前仍满足 b &lt; q，但余量较小；增大 q（加深 2-进同余要求）或降低 b、ε 即可迅速拉开安全隔离带。`;
+        } else {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `双误差下界稳固 (护城河 +${moat} bits, b/q = ${ratio.toFixed(2)})`;
+          twoErrInsight.innerHTML =
+            `<strong>阿代尔双误差锁死：</strong>同时容忍实数扰动 ε=${eps.toFixed(2)} 与 2^${q} 整除跳步，仍无法绕过 <strong>n·Δ(I)−o(n)</strong> 的凸包半周长导线容量下界！`;
+        }
+      }
+
+      // ---------- Mode Switching & Animation ----------
+      function render() {
+        if (app.mode === 'hull') renderHull();
+        else renderTwoErr();
+      }
+
+      function setMode(mode) {
+        app.mode = mode;
+        const isH = mode === 'hull';
+        modeTabs.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+        stageHull.classList.toggle('hidden', !isH);
+        stageTwoErr.classList.toggle('hidden', isH);
+        legendHull.classList.toggle('hidden', !isH);
+        legendTwoErr.classList.toggle('hidden', isH);
+        sideHull.classList.toggle('hidden', !isH);
+        sideTwoErr.classList.toggle('hidden', isH);
+        hullLayers.classList.toggle('hidden', !isH);
+
+        formulaPill.innerHTML = isH
+          ? '<strong>w(D_I(d)) = Δ(I) · log₂ d</strong> &nbsp;·&nbsp; Δ(I) = ½ Perimeter(conv(I)) = (π/2)·E_θ[width_θ(I)]'
+          : '<strong>Y^⊗n = Z_n + G_n + L_n</strong> &nbsp;·&nbsp; b_n/q_n → 0 &amp; ‖L_n‖/‖Y‖ⁿ → 0 ⇒ w_wire ≥ n·w(Y) − o(n)';
+
+        requestAnimationFrame(render);
+      }
+
+      modeTabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+      function tick() {
+        if (app.mode === 'hull' && app.hull.sweeping) {
+          app.hull.thetaDeg = (app.hull.thetaDeg + 0.65) % 180;
+          angleSlider.value = String(Math.round(app.hull.thetaDeg));
+          angleVal.textContent = `${Math.round(app.hull.thetaDeg)}°`;
+          renderHull();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Pointer Dragging for Sites ----------
+      function canvasPosToWorld(e) {
+        const r = canvasHull.getBoundingClientRect();
+        const scale = Math.min(r.width, r.height) / (2 * WORLD);
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        return {
+          mx, my, r, scale,
+          wx: (mx - r.width / 2) / scale,
+          wy: (r.height / 2 - my) / scale
+        };
+      }
+
+      function findNearestSite(mx, my, r, scale) {
+        let best = -1, bestD = 22;
+        app.hull.sites.forEach((p, idx) => {
+          const px = r.width / 2 + p[0] * scale;
+          const py = r.height / 2 - p[1] * scale;
+          const d = Math.hypot(mx - px, my - py);
+          if (d < bestD) { bestD = d; best = idx; }
+        });
+        return best;
+      }
+
+      canvasHull.addEventListener('pointerdown', (e) => {
+        const { mx, my, r, scale } = canvasPosToWorld(e);
+        const hit = findNearestSite(mx, my, r, scale);
+        if (hit !== -1) {
+          app.hull.dragIdx = hit;
+          canvasHull.setPointerCapture(e.pointerId);
+          canvasHull.style.cursor = 'grabbing';
+          renderHull();
+        }
+      });
+
+      canvasHull.addEventListener('pointermove', (e) => {
+        const { mx, my, r, scale, wx, wy } = canvasPosToWorld(e);
+        if (app.hull.dragIdx !== -1) {
+          const clamp = WORLD - 0.14;
+          app.hull.sites[app.hull.dragIdx] = [
+            Math.max(-clamp, Math.min(clamp, wx)),
+            Math.max(-clamp, Math.min(clamp, wy))
+          ];
+          renderHull();
+          return;
+        }
+        const hit = findNearestSite(mx, my, r, scale);
+        if (hit !== app.hull.hoverIdx) {
+          app.hull.hoverIdx = hit;
+          canvasHull.style.cursor = hit !== -1 ? 'grab' : 'default';
+          renderHull();
+        }
+      });
+
+      const endDrag = (e) => {
+        if (app.hull.dragIdx === -1) return;
+        app.hull.dragIdx = -1;
+        try { canvasHull.releasePointerCapture(e.pointerId); } catch (_) {}
+        canvasHull.style.cursor = app.hull.hoverIdx !== -1 ? 'grab' : 'default';
+        renderHull();
+      };
+      canvasHull.addEventListener('pointerup', endDrag);
+      canvasHull.addEventListener('pointercancel', endDrag);
+
+      // ---------- Controls Wiring ----------
+      bitsSlider.addEventListener('input', () => {
+        app.hull.bits = parseInt(bitsSlider.value, 10);
+        bitsVal.textContent = `${app.hull.bits} bit${app.hull.bits > 1 ? 's' : ''}`;
+        dimText.textContent = `d = ${Math.pow(2, app.hull.bits)}`;
+        renderHull();
+      });
+
+      angleSlider.addEventListener('input', () => {
+        app.hull.sweeping = false;
+        sweepBtn.classList.remove('active');
+        sweepBtn.textContent = '▶ 自动旋转扫描 θ';
+        app.hull.thetaDeg = parseInt(angleSlider.value, 10);
+        angleVal.textContent = `${app.hull.thetaDeg}°`;
+        renderHull();
+      });
+
+      sweepBtn.addEventListener('click', () => {
+        app.hull.sweeping = !app.hull.sweeping;
+        sweepBtn.classList.toggle('active', app.hull.sweeping);
+        sweepBtn.textContent = app.hull.sweeping ? '⏸ 暂停扫描 θ' : '▶ 自动旋转扫描 θ';
+      });
+
+      addSiteBtn.addEventListener('click', () => {
+        if (app.hull.sites.length >= 6) return;
+        const ang = (app.hull.sites.length * 1.35) + 0.4;
+        app.hull.sites.push([0.65 * Math.cos(ang), 0.65 * Math.sin(ang)]);
+        renderHull();
+      });
+
+      removeSiteBtn.addEventListener('click', () => {
+        if (app.hull.sites.length <= 2) return;
+        app.hull.sites.pop();
+        renderHull();
+      });
+
+      resetHullBtn.addEventListener('click', () => {
+        app.hull.sites = PRESETS.tri.map((p) => [...p]);
+        renderHull();
+      });
+
+      document.querySelectorAll('[data-hull]').forEach((b) => {
+        b.addEventListener('click', () => {
+          app.hull.sites = PRESETS[b.dataset.hull].map((p) => [...p]);
+          renderHull();
+        });
+      });
+
+      document.querySelectorAll('#hullLayers .chip-toggle').forEach((chip) => {
+        const key = chip.dataset.layer;
+        const cb = chip.querySelector('input');
+        cb.addEventListener('change', () => {
+          app.hull.layers[key] = cb.checked;
+          chip.classList.toggle('active', cb.checked);
+          renderHull();
+        });
+      });
+
+      // Mode B controls
+      function setTE(b, q, eps) {
+        app.te.b = b; app.te.q = q; app.te.eps = eps;
+        bSlider.value = String(b); bVal.textContent = `${b} bits`;
+        qSlider.value = String(q); qVal.textContent = `${q} bits`;
+        epsSlider.value = eps.toFixed(2); epsVal.textContent = eps.toFixed(2);
+        renderTwoErr();
+      }
+
+      bSlider.addEventListener('input', () => setTE(parseInt(bSlider.value, 10), app.te.q, app.te.eps));
+      qSlider.addEventListener('input', () => setTE(app.te.b, parseInt(qSlider.value, 10), app.te.eps));
+      epsSlider.addEventListener('input', () => setTE(app.te.b, app.te.q, parseFloat(epsSlider.value)));
+
+      document.querySelectorAll('[data-te]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.te;
+          if (k === 'safe') setTE(3, 12, 0.05);
+          else if (k === 'euclid_break') setTE(3, 12, 1.05);
+          else if (k === 'ratio_break') setTE(11, 8, 0.08);
+          else setTE(7, 8, 0.15);
+        });
+      });
+
+      // Guided Experiments
+      document.getElementById('expTriangle').addEventListener('click', () => {
+        setMode('hull');
+        app.hull.sites = PRESETS.tri.map((p) => [...p]);
+        app.hull.sweeping = true;
+        sweepBtn.classList.add('active');
+        sweepBtn.textContent = '⏸ 暂停扫描 θ';
+        renderHull();
+      });
+
+      document.getElementById('expInterior').addEventListener('click', () => {
+        setMode('hull');
+        app.hull.sites = PRESETS.interior.map((p) => [...p]);
+        renderHull();
+      });
+
+      document.getElementById('expMoatBreak').addEventListener('click', () => {
+        setMode('twoerr');
+        setTE(11, 8, 0.08);
+      });
+
+      // Resize & GitHub Auto-Links
+      const ro = new ResizeObserver(() => render());
+      ro.observe(canvasHull.parentElement);
+      ro.observe(canvasTwoErr.parentElement);
+
+      (() => {
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          const segs = window.location.pathname.split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
+          const baseRepo = `https://github.com/${m[1]}/${repo}`;
+          document.getElementById('readmeLink').href = `${baseRepo}/blob/main/concepts/arithmetic-tensor-geometry/README.md`;
+          document.getElementById('atlasLink').href = `https://${m[1]}.github.io/${repo}/`;
+        }
+      })();
+
+      // Init
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

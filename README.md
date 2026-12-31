@@ -54,6 +54,7 @@
 | :--- | :--- | :---: | :---: |
 | [协方差矩阵 (Covariance Matrix)](./concepts/covariance-matrix/README.md) | 对称半正定算子：将标准球拉伸并旋转为数据椭球 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/covariance-matrix/) |
 | [各向同性与各向异性 (Isotropy vs. Anisotropy)](./concepts/isotropy-vs-anisotropy/README.md) | 各方向一视同仁的“正球”与存在偏心主轴的“拉长椭球” | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/isotropy-vs-anisotropy/) |
+| [算术张量几何 (Arithmetic Tensor Geometry)](./concepts/arithmetic-tensor-geometry/README.md) | 把张量指标摆上平面，用凸包半周长给信息共享“明码标价” | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/arithmetic-tensor-geometry/) |
 | 白化 (Whitening / ZCA & PCA) | 乘以 $\Sigma^{-1/2}$，把倾斜拉长的椭球压回各向同性球 | 计划中 | — |
 
 ### Γ · 多元微积分、微分几何与动力系统
@@ -97,7 +98,8 @@ concept-atlas/
     ├── covariance-matrix/           # 协方差矩阵（README + 交互实验室 + verify.py）
     ├── jacobian-determinant/        # 雅可比行列式与散度（README + 双模式实验室 + verify.py）
     ├── isotropy-vs-anisotropy/      # 各向同性与各向异性（README + 三合一实验室 + verify.py）
-    └── generation-as-sampling/      # 生成即采样（README + 双模式实验室 + verify.py）
+    ├── generation-as-sampling/      # 生成即采样（README + 双模式实验室 + verify.py）
+    └── arithmetic-tensor-geometry/  # 算术张量几何（README + 凸包定价/双误差实验室 + verify.py）
 ```
 
 <p align="center">
