@@ -324,13 +324,17 @@
     /* Section Header */
     .section-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
       margin: 34px 0 18px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .reset-order-btn[hidden] {
+      display: none;
     }
 
     .section-title {
@@ -408,6 +412,8 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      cursor: grab;
+      -webkit-touch-callout: none;
       transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
 
@@ -417,6 +423,47 @@
       background: var(--surface-hover);
     }
 
+    .folio-card.is-placeholder {
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border-strong);
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .folio-card.is-placeholder > * {
+      opacity: 0;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      margin: 0;
+      z-index: 90;
+      pointer-events: none;
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      box-shadow: 0 22px 48px rgba(24, 18, 10, 0.24);
+      will-change: transform;
+      transition: none;
+      cursor: grabbing;
+    }
+
+    [data-theme="obsidian"] .drag-ghost {
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.62);
+    }
+
+    body.is-dragging-card,
+    body.is-dragging-card * {
+      cursor: grabbing !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    body.is-dragging-card .folio-card:hover {
+      transform: none;
+    }
+
     .folio-top {
       display: flex;
       align-items: center;
@@ -424,7 +471,47 @@
     }
 
     .folio-head-text {
+      flex: 1;
       min-width: 0;
+    }
+
+    .drag-handle {
+      width: 28px;
+      height: 28px;
+      margin: -4px -6px 0 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      opacity: 0.32;
+      cursor: grab;
+      touch-action: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .drag-handle svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .folio-card:hover .drag-handle,
+    .drag-handle:hover,
+    .drag-handle:focus-visible {
+      opacity: 0.86;
+      color: var(--accent-strong);
+      background: var(--surface-subtle);
+    }
+
+    @media (hover: none) {
+      .drag-handle {
+        opacity: 0.56;
+      }
     }
 
     .medallion {
@@ -835,6 +922,9 @@
     <!-- Section: Tabula Conceptuum -->
     <div class="section-head">
       <h2 class="section-title" style="font-style:italic">Tabula Conceptuum</h2>
+      <button id="resetOrderBtn" class="icon-btn reset-order-btn" type="button" aria-label="恢复默认排序" data-tip="恢复默认排序" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
     </div>
 
     <div class="filters" id="filterBar" role="tablist">
@@ -974,13 +1064,88 @@
       const ICON_LAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>';
       const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
       const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.2 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9"/><path d="M9.9 5.2A10.3 10.3 0 0 1 12 5c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+      const ICON_GRIP = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.2"/><circle cx="10.5" cy="3.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="12.5" r="1.2"/><circle cx="10.5" cy="12.5" r="1.2"/></svg>';
+
+      // ---------- Custom Card Order Persistence ----------
+      const ORDER_STORAGE_KEY = 'atlas-concept-order';
+      const DEFAULT_ORDER = CONCEPTS.map((c) => c.slug);
+      const conceptMap = new Map(CONCEPTS.map((c) => [c.slug, c]));
+      const resetOrderBtn = document.getElementById('resetOrderBtn');
+
+      function loadOrder() {
+        try {
+          const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+          if (!raw) return [...DEFAULT_ORDER];
+          const saved = JSON.parse(raw);
+          if (!Array.isArray(saved)) return [...DEFAULT_ORDER];
+          const seen = new Set();
+          const merged = [];
+          for (const slug of saved) {
+            if (conceptMap.has(slug) && !seen.has(slug)) {
+              seen.add(slug);
+              merged.push(slug);
+            }
+          }
+          for (const slug of DEFAULT_ORDER) {
+            if (!seen.has(slug)) merged.push(slug);
+          }
+          return merged;
+        } catch (_) {
+          return [...DEFAULT_ORDER];
+        }
+      }
+
+      let conceptOrder = loadOrder();
+
+      function isCustomOrder() {
+        return conceptOrder.some((slug, i) => slug !== DEFAULT_ORDER[i]);
+      }
+
+      function syncResetBtn() {
+        if (resetOrderBtn) resetOrderBtn.hidden = !isCustomOrder();
+      }
+
+      function saveOrder(nextOrder) {
+        conceptOrder = nextOrder;
+        try {
+          if (isCustomOrder()) {
+            localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(conceptOrder));
+          } else {
+            localStorage.removeItem(ORDER_STORAGE_KEY);
+          }
+        } catch (_) {}
+        syncResetBtn();
+      }
+
+      function commitDomOrder() {
+        const domSlugs = Array.from(gridEl.querySelectorAll('.folio-card')).map((el) => el.dataset.slug);
+        if (domSlugs.length <= 1) return;
+        const visibleSet = new Set(domSlugs);
+        const next = [...conceptOrder];
+        let k = 0;
+        for (let i = 0; i < next.length; i++) {
+          if (visibleSet.has(next[i])) {
+            next[i] = domSlugs[k++];
+          }
+        }
+        saveOrder(next);
+      }
 
       // ---------- Render Concept Cards ----------
       const gridEl = document.getElementById('atlasGrid');
       let activeFilter = 'all';
 
+      function getOrderedPublished() {
+        return conceptOrder
+          .map((slug) => conceptMap.get(slug))
+          .filter((c) => c && c.status === 'done');
+      }
+
       function renderGrid() {
-        const published = CONCEPTS.filter((c) => c.status === 'done');
+        document.querySelectorAll('.drag-ghost').forEach((g) => g.remove());
+        document.body.classList.remove('is-dragging-card');
+
+        const published = getOrderedPublished();
         const list = activeFilter === 'all'
           ? published
           : published.filter((c) => c.categories.includes(activeFilter));
@@ -988,13 +1153,14 @@
         gridEl.innerHTML = list.map((c) => {
           const domainsHtml = c.domains.map((d) => `<span class="domain-chip">${d}</span>`).join('');
           return `
-            <article class="folio-card">
+            <article class="folio-card" data-slug="${c.slug}">
               <div class="folio-top">
                 <div class="medallion">${c.symbol}</div>
                 <div class="folio-head-text">
                   <h3 class="folio-title folio-title-link" data-read="${c.slug}">${c.title}</h3>
                   <div class="folio-en">${c.en}</div>
                 </div>
+                <button class="drag-handle" type="button" aria-label="拖动或用方向键调整《${c.title}》顺序" title="拖动排序">${ICON_GRIP}</button>
               </div>
               <p class="folio-desc">${c.summary}</p>
               <div class="folio-footer">
@@ -1011,7 +1177,350 @@
         gridEl.querySelectorAll('[data-read]').forEach((el) => {
           el.addEventListener('click', () => openConceptReader(el.dataset.read));
         });
+
+        gridEl.querySelectorAll('.drag-handle').forEach((handle) => {
+          handle.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            const card = handle.closest('.folio-card');
+            const dir = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+            const cards = Array.from(gridEl.querySelectorAll('.folio-card'));
+            const idx = cards.indexOf(card);
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= cards.length) return;
+            const target = cards[targetIdx];
+            animateGridReorder(() => {
+              if (dir > 0) target.after(card); else target.before(card);
+            });
+            commitDomOrder();
+            handle.focus();
+          });
+        });
+
+        syncResetBtn();
       }
+
+      function animateGridReorder(mutateDom) {
+        const before = new Map();
+        gridEl.querySelectorAll('.folio-card').forEach((el) => {
+          before.set(el.dataset.slug, el.getBoundingClientRect());
+        });
+        mutateDom();
+        const moved = [];
+        gridEl.querySelectorAll('.folio-card').forEach((el) => {
+          const prev = before.get(el.dataset.slug);
+          if (!prev) return;
+          const next = el.getBoundingClientRect();
+          const dx = prev.left - next.left;
+          const dy = prev.top - next.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transition = 'none';
+            el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+            moved.push(el);
+          }
+        });
+        if (moved.length) {
+          void gridEl.offsetWidth;
+          moved.forEach((el) => {
+            el.style.transition = 'transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+            const clear = () => { el.style.transition = ''; el.style.transform = ''; };
+            el.addEventListener('transitionend', clear, { once: true });
+            setTimeout(clear, 280);
+          });
+        }
+      }
+
+      if (resetOrderBtn) {
+        resetOrderBtn.addEventListener('click', () => {
+          animateGridReorder(() => {
+            saveOrder([...DEFAULT_ORDER]);
+            renderGrid();
+          });
+        });
+      }
+
+      // ---------- Drag-to-Reorder Cards (Mouse + Touch + FLIP) ----------
+      let drag = null;
+      let suppressClickUntil = 0;
+
+      function snapshotSlots() {
+        const sx = window.scrollX;
+        const sy = window.scrollY;
+        return Array.from(gridEl.querySelectorAll('.folio-card')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { el, left: r.left + sx, right: r.right + sx, top: r.top + sy, bottom: r.bottom + sy };
+        });
+      }
+
+      function swapWithFlip(placeholder, target) {
+        const cards = Array.from(gridEl.querySelectorAll('.folio-card'));
+        const fromIdx = cards.indexOf(placeholder);
+        const toIdx = cards.indexOf(target);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+        // First: capture current visual viewport rects of sibling cards
+        const firstRects = new Map();
+        for (const el of cards) {
+          if (el !== placeholder) firstRects.set(el, el.getBoundingClientRect());
+        }
+
+        // Reorder DOM
+        if (fromIdx < toIdx) {
+          target.after(placeholder);
+        } else {
+          target.before(placeholder);
+        }
+
+        // Last: clear inline transforms to snapshot exact untransformed grid slot boxes
+        const updatedCards = Array.from(gridEl.querySelectorAll('.folio-card'));
+        for (const el of updatedCards) {
+          if (el !== placeholder) {
+            el.style.transition = 'none';
+            el.style.transform = '';
+          }
+        }
+        const sx = window.scrollX;
+        const sy = window.scrollY;
+        const lastRects = new Map();
+        drag.slots = updatedCards.map((el) => {
+          const r = el.getBoundingClientRect();
+          lastRects.set(el, r);
+          return { el, left: r.left + sx, right: r.right + sx, top: r.top + sy, bottom: r.bottom + sy };
+        });
+
+        // Invert
+        const moved = [];
+        for (const [el, first] of firstRects.entries()) {
+          const last = lastRects.get(el);
+          if (!last) continue;
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+            moved.push(el);
+          }
+        }
+
+        // Play
+        if (moved.length) {
+          void gridEl.offsetWidth;
+          for (const el of moved) {
+            el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+          }
+        }
+      }
+
+      function updateDragPosition(clientX, clientY) {
+        if (!drag || !drag.active || !drag.ghost) return;
+        const gx = clientX - drag.offsetX;
+        const gy = clientY - drag.offsetY;
+        drag.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.025)`;
+
+        const px = clientX + window.scrollX;
+        const py = clientY + window.scrollY;
+        const hit = drag.slots.find((s) =>
+          s.el !== drag.card &&
+          px >= s.left && px <= s.right &&
+          py >= s.top && py <= s.bottom
+        );
+        if (hit) {
+          swapWithFlip(drag.card, hit.el);
+        }
+      }
+
+      function tickAutoScroll() {
+        if (!drag || !drag.active) return;
+        const edge = 68;
+        const vh = window.innerHeight;
+        let vy = 0;
+        if (drag.lastY < edge) {
+          vy = -Math.ceil(((edge - drag.lastY) / edge) * 14);
+        } else if (drag.lastY > vh - edge) {
+          vy = Math.ceil(((drag.lastY - (vh - edge)) / edge) * 14);
+        }
+        if (vy !== 0) {
+          const prevY = window.scrollY;
+          window.scrollBy(0, vy);
+          if (window.scrollY !== prevY) {
+            updateDragPosition(drag.lastX, drag.lastY);
+          }
+        }
+        drag.scrollRaf = requestAnimationFrame(tickAutoScroll);
+      }
+
+      function activateDrag() {
+        if (!drag || drag.active) return;
+        if (drag.longPressTimer) {
+          clearTimeout(drag.longPressTimer);
+          drag.longPressTimer = null;
+        }
+        drag.active = true;
+        document.body.classList.add('is-dragging-card');
+        try { gridEl.setPointerCapture(drag.pointerId); } catch (_) {}
+        if (window.getSelection) {
+          try { window.getSelection().removeAllRanges(); } catch (_) {}
+        }
+
+        const rect = drag.card.getBoundingClientRect();
+        drag.offsetX = drag.lastX - rect.left;
+        drag.offsetY = drag.lastY - rect.top;
+
+        const ghost = drag.card.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.classList.remove('is-placeholder');
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1.025)`;
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+
+        drag.card.classList.add('is-placeholder');
+        drag.slots = snapshotSlots();
+        if (drag.isTouch && navigator.vibrate) {
+          try { navigator.vibrate(12); } catch (_) {}
+        }
+        drag.scrollRaf = requestAnimationFrame(tickAutoScroll);
+      }
+
+      function finishDrag(cancelled) {
+        if (!drag) return;
+        if (drag.longPressTimer) {
+          clearTimeout(drag.longPressTimer);
+          drag.longPressTimer = null;
+        }
+        if (drag.scrollRaf) {
+          cancelAnimationFrame(drag.scrollRaf);
+          drag.scrollRaf = 0;
+        }
+        if (!drag.active) {
+          drag = null;
+          return;
+        }
+
+        suppressClickUntil = Date.now() + 300;
+        const pointerId = drag.pointerId;
+        const ghost = drag.ghost;
+        const placeholder = drag.card;
+        drag = null;
+        try { gridEl.releasePointerCapture(pointerId); } catch (_) {}
+
+        if (cancelled) {
+          if (ghost) ghost.remove();
+          renderGrid();
+          return;
+        }
+
+        // Persist order immediately before settle animation so fast filter switches never lose it
+        commitDomOrder();
+
+        const targetRect = placeholder.getBoundingClientRect();
+        ghost.style.transition = 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease';
+        ghost.style.transform = `translate3d(${targetRect.left}px, ${targetRect.top}px, 0) scale(1)`;
+        ghost.style.boxShadow = 'var(--shadow)';
+
+        let settled = false;
+        const cleanup = () => {
+          if (settled) return;
+          settled = true;
+          ghost.remove();
+          placeholder.classList.remove('is-placeholder');
+          document.body.classList.remove('is-dragging-card');
+          gridEl.querySelectorAll('.folio-card').forEach((el) => {
+            el.style.transition = '';
+            el.style.transform = '';
+          });
+        };
+        ghost.addEventListener('transitionend', cleanup, { once: true });
+        setTimeout(cleanup, 220);
+      }
+
+      gridEl.addEventListener('pointerdown', (e) => {
+        if (drag) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const card = e.target.closest('.folio-card');
+        if (!card) return;
+        if (e.target.closest('a, .icon-btn')) return;
+        if (gridEl.querySelectorAll('.folio-card').length <= 1) return;
+
+        const fromHandle = Boolean(e.target.closest('.drag-handle'));
+        const isTouch = e.pointerType === 'touch';
+        if (fromHandle) e.preventDefault();
+
+        drag = {
+          pointerId: e.pointerId,
+          isTouch,
+          fromHandle,
+          card,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          active: false,
+          ghost: null,
+          offsetX: 0,
+          offsetY: 0,
+          slots: [],
+          longPressTimer: null,
+          scrollRaf: 0
+        };
+
+        if (isTouch && !fromHandle) {
+          drag.longPressTimer = setTimeout(() => {
+            activateDrag();
+          }, 240);
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+
+        if (!drag.active) {
+          const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+          if (drag.isTouch && !drag.fromHandle) {
+            // Finger moved before long-press completed -> let native page scroll proceed
+            if (dist > 8) finishDrag(true);
+            return;
+          }
+          if (dist >= (drag.fromHandle ? 4 : 6)) {
+            activateDrag();
+          } else {
+            return;
+          }
+        }
+
+        updateDragPosition(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        finishDrag(false);
+      });
+
+      window.addEventListener('pointercancel', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        finishDrag(true);
+      });
+
+      window.addEventListener('blur', () => {
+        if (drag) finishDrag(true);
+      });
+
+      // Prevent mobile Safari page scroll once touch drag is active
+      window.addEventListener('touchmove', (e) => {
+        if (drag && drag.active) e.preventDefault();
+      }, { passive: false });
+
+      // Suppress unintended click (e.g. opening reader) right after finishing a drag
+      gridEl.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
 
       document.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1258,7 +1767,13 @@
         if (e.target === overlay) closeReader();
       });
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && overlay.classList.contains('open')) closeReader();
+        if (e.key === 'Escape') {
+          if (drag && drag.active) {
+            finishDrag(true);
+            return;
+          }
+          if (overlay.classList.contains('open')) closeReader();
+        }
       });
 
       // ---------- Interactive School of Athens Philosopher Annotations ----------
