@@ -1277,26 +1277,15 @@
       // ---------- Interactive School of Athens Philosopher Annotations ----------
       const SAGES = [
         {
-          id: 'michelangelo',
-          glyph: 'Γ',
-          x: 44.8,
-          y: 79.0,
-          name: '赫拉克利特（米开朗琪罗像）',
-          sub: 'Heraclitus · modeled on Michelangelo',
-          desc: '拉斐尔特意在前景大理石阶上以米开朗琪罗本人为原型绘出沉思的赫拉克利特。其传世箴言「Πάντα ῥεῖ（万物皆流）」恰是连续时间动力系统、散度 ∇·v 与 Liouville 体积演化的哲学源头。',
-          slug: 'jacobian-determinant',
-          cta: '阅览《雅可比行列式与散度》'
-        },
-        {
           id: 'plato',
           glyph: 'Α',
           x: 48.6,
           y: 56.5,
           name: '柏拉图',
           sub: 'Plato · Timaeus',
-          desc: '手执《蒂迈欧篇》直指苍穹，象征纯粹不变的抽象理念与柏拉图正多面体对称性——在现代数学中对应正交旋转群 O(d) 下的严格各向同性对称。',
+          desc: '手执《蒂迈欧篇》直指苍穹，象征纯粹不变的抽象理念与柏拉图正多面体对称性——在现代数学中对应正交旋转群 O(d) 下各方向一视同仁的各向同性对称。',
           slug: 'isotropy-vs-anisotropy',
-          cta: '阅览《各向同性与各向异性》'
+          conceptName: '各向同性与各向异性'
         },
         {
           id: 'aristotle',
@@ -1305,9 +1294,20 @@
           y: 56.5,
           name: '亚里士多德',
           sub: 'Aristotle · Nicomachean Ethics',
-          desc: '掌心向下指向经验世界，强调从具体观测中提炼结构与因果——正如样本协方差矩阵从纷繁数据云中抽取出高维分布的超椭球骨架。',
+          desc: '掌心向下指向经验世界，强调从具体观测中提炼结构与秩序——正如样本协方差矩阵从纷繁数据云中抽取出高维分布的超椭球骨架。',
           slug: 'covariance-matrix',
-          cta: '阅览《协方差矩阵》'
+          conceptName: '协方差矩阵'
+        },
+        {
+          id: 'michelangelo',
+          glyph: 'Γ',
+          x: 44.8,
+          y: 79.0,
+          name: '赫拉克利特（米开朗琪罗像）',
+          sub: 'Heraclitus · modeled on Michelangelo',
+          desc: '拉斐尔特意在前景大理石阶上以米开朗琪罗本人为原型绘出沉思的赫拉克利特。其传世箴言「Πάντα ῥεῖ（万物皆流）」恰是连续时间动力系统、散度 ∇·v 与 Liouville 体积演化的哲学源头。',
+          slug: 'jacobian-determinant',
+          conceptName: '雅可比行列式与散度'
         },
         {
           id: 'euclid',
@@ -1316,20 +1316,20 @@
           y: 83.0,
           name: '欧几里得',
           sub: 'Euclid · Στοιχεῖα (Elements)',
-          desc: '俯身于石板前执圆规作图，奠定了《几何原本》的公理体系与欧氏度量直觉；而当数据呈现倾斜相关性时，逆协方差则将欧氏圆规自然推广为马氏距离。',
-          slug: 'covariance-matrix',
-          cta: '进入协方差矩阵实验室'
+          desc: '俯身石板前执圆规丈量平面三角形与几何构型——正呼应「算术张量几何」的核心妙想：把抽象张量的共享指标摆上欧氏平面，用凸包半周长给信息共享明码标价。',
+          slug: 'arithmetic-tensor-geometry',
+          conceptName: '算术张量几何'
         },
         {
-          id: 'pythagoras',
+          id: 'epicurus',
           glyph: 'Ε',
-          x: 25.5,
-          y: 79.5,
-          name: '毕达哥拉斯',
-          sub: 'Pythagoras · Harmonia & Ratio',
-          desc: '专注推演数理比例与音律和谐；勾股正交分解正是实对称矩阵谱分解 Σ = UΛUᵀ 与奇异值几何拉伸得以成立的基石。',
-          slug: 'isotropy-vs-anisotropy',
-          cta: '进入各向异性实验室'
+          x: 16.6,
+          y: 70.5,
+          name: '伊壁鸠鲁',
+          sub: 'Epicurus · Clinamen (Atomic Swerve)',
+          desc: '头戴葡萄藤冠伏案研读，提出著名的原子「随机微偏（Clinamen）」：若粒子只按死板确定性下落便永无新世界诞生，唯有注入恰如其分的随机性（采样与温度），方能生出万千样本。',
+          slug: 'generation-as-sampling',
+          conceptName: '生成即采样'
         }
       ];
 
@@ -1364,15 +1364,12 @@
         sageTitleEl.innerHTML = `${cur.glyph} · ${cur.name} <span>${cur.sub}</span>`;
         sageDescEl.textContent = cur.desc;
         sageActionWrap.innerHTML = `
-          <button class="card-btn primary" type="button" id="sageOpenBtn" style="padding:7px 14px">${cur.cta}</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="card-btn" type="button" id="sageReadBtn" style="padding:7px 12px">📜 阅览《${cur.conceptName}》</button>
+            <a class="card-btn primary" href="./concepts/${cur.slug}/" style="padding:7px 12px">✦ 交互实验 ↗</a>
+          </div>
         `;
-        document.getElementById('sageOpenBtn').addEventListener('click', () => {
-          if (cur.id === 'euclid' || cur.id === 'pythagoras') {
-            window.open(`./concepts/${cur.slug}/`, '_blank', 'noopener');
-          } else {
-            openConceptReader(cur.slug);
-          }
-        });
+        document.getElementById('sageReadBtn').addEventListener('click', () => openConceptReader(cur.slug));
       }
 
       togglePinsBtn.addEventListener('click', () => {
