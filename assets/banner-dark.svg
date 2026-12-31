@@ -5,12 +5,12 @@
       <stop offset="50%" stop-color="#0E121B" />
       <stop offset="100%" stop-color="#151A26" />
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#D4AF6A" stop-opacity="0.15" />
+    <linearGradient id="goldGrad" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="790" y2="0">
+      <stop offset="0%" stop-color="#D4AF6A" stop-opacity="0.12" />
       <stop offset="22%" stop-color="#D4AF6A" stop-opacity="0.88" />
       <stop offset="50%" stop-color="#EAD099" stop-opacity="1" />
       <stop offset="78%" stop-color="#D4AF6A" stop-opacity="0.88" />
-      <stop offset="100%" stop-color="#D4AF6A" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#D4AF6A" stop-opacity="0.12" />
     </linearGradient>
     <pattern id="meanderDark" width="24" height="12" patternUnits="userSpaceOnUse">
       <path d="M 0,10 H 18 V 2 H 6 V 6 H 12 V 4 H 10 M 18,10 H 24" fill="none" stroke="#C9A55E" stroke-width="1.25" stroke-opacity="0.45" />
@@ -56,15 +56,15 @@
 
   <!-- Ancient Greek Epigraph -->
   <text x="560" y="88" text-anchor="middle"
-        font-family="Didot, 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif"
-        font-size="13.5" letter-spacing="4.2" fill="#D4AF6A">
+        font-family="'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif"
+        font-size="13.5" font-weight="600" letter-spacing="4" fill="#D4AF6A">
     ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ
   </text>
 
   <!-- Monumental Main Title (Ancient Greek: Atlas of Concepts) -->
   <text x="560" y="152" text-anchor="middle"
-        font-family="Didot, 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Garamond, Georgia, serif"
-        font-size="46" font-weight="600" letter-spacing="10" fill="#F4ECDC">
+        font-family="'Palatino Linotype', 'Book Antiqua', Palatino, Didot, Garamond, Georgia, serif"
+        font-size="46" font-weight="600" letter-spacing="9" fill="#F4ECDC">
     ΑΤΛΑΣ ΕΝΝΟΙΩΝ
   </text>
 
@@ -79,7 +79,7 @@
   <text x="560" y="212" text-anchor="middle"
         font-family="'Palatino Linotype', 'Book Antiqua', 'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"
         font-size="16.5" letter-spacing="2.6" fill="#DDD2BE">
-    CONCEPT ATLAS · 以概念为一等公民的个人知识图谱
+    ΣΤΟΙΧΕΙΑ · 以概念为一等公民的个人知识图谱
   </text>
 
   <!-- Footer Motto -->

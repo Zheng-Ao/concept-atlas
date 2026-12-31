@@ -3,7 +3,7 @@
     <pattern id="keyL" width="20" height="10" patternUnits="userSpaceOnUse">
       <path d="M 0,8.5 H 15 V 1.5 H 5 V 5 H 10 V 3.5 H 8.5 M 15,8.5 H 20" fill="none" stroke="#9A783D" stroke-width="1.1" stroke-opacity="0.55" />
     </pattern>
-    <linearGradient id="fadeL" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="fadeL" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="940" y2="0">
       <stop offset="0%" stop-color="#9A783D" stop-opacity="0" />
       <stop offset="25%" stop-color="#9A783D" stop-opacity="0.65" />
       <stop offset="75%" stop-color="#9A783D" stop-opacity="0.65" />
