@@ -501,48 +501,99 @@
       padding: 1px 8px;
     }
 
-    .folio-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .folio-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-top: 6px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
-    .card-btn {
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      text-decoration: none;
-      padding: 7px 10px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--ink);
+    .folio-title-link {
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: color 0.16s ease;
     }
 
-    .card-btn:hover {
+    .folio-title-link:hover {
+      color: var(--accent-strong);
+    }
+
+    .icon-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.accent {
       border-color: var(--accent);
       background: var(--accent-glow);
       color: var(--accent-strong);
     }
 
-    .card-btn.primary {
+    .icon-btn.accent:hover {
       background: var(--accent);
-      border-color: var(--accent);
       color: #fcf9f2;
     }
 
-    [data-theme="obsidian"] .card-btn.primary {
+    [data-theme="obsidian"] .icon-btn.accent:hover {
       color: #0e1118;
     }
 
-    .card-btn.primary:hover {
-      filter: brightness(1.08);
+    .icon-btn[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(3px);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      white-space: nowrap;
+      color: var(--bg);
+      background: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 20;
+    }
+
+    .icon-btn[data-tip]:hover::after {
+      opacity: 0.94;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Classical Reader Modal */
@@ -785,9 +836,9 @@
 
       <div class="fresco-meta">
         <div class="fresco-caption">
-          <em>La Scuola di Atene</em> · <strong>拉斐尔《雅典学院》</strong>（1509–1511，梵蒂冈签字厅，公版名画）— 点击画中金印查看先贤与本馆概念的呼应
+          <em>La Scuola di Atene</em> · <strong>拉斐尔《雅典学院》</strong>（1509–1511，梵蒂冈签字厅）
         </div>
-        <button id="togglePinsBtn" class="ghost-btn" type="button">✦ 隐藏先贤图注</button>
+        <button id="togglePinsBtn" class="icon-btn" type="button" aria-label="隐藏先贤图注" data-tip="隐藏先贤图注"></button>
       </div>
 
       <div id="sageCard" class="sage-card">
@@ -827,9 +878,15 @@
       <div class="reader-bar">
         <div id="readerTitle" class="reader-bar-title">卷宗阅览</div>
         <div class="reader-bar-actions">
-          <a id="readerLabBtn" class="ghost-btn" href="#" target="_blank" rel="noopener">打开交互实验 ↗</a>
-          <a id="readerGitHubBtn" class="ghost-btn" href="#" target="_blank" rel="noopener">GitHub 原文 ↗</a>
-          <button id="readerCloseBtn" class="ghost-btn" type="button">✕ 关闭</button>
+          <a id="readerLabBtn" class="icon-btn accent" href="#" target="_blank" rel="noopener" aria-label="打开交互实验" data-tip="交互实验">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
+          </a>
+          <a id="readerGitHubBtn" class="icon-btn" href="#" target="_blank" rel="noopener" aria-label="查看 GitHub 原文" data-tip="GitHub 原文">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          </a>
+          <button id="readerCloseBtn" class="icon-btn" type="button" aria-label="关闭" data-tip="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       </div>
       <div id="readerBody" class="reader-body">正在展开羊皮纸卷宗…</div>
@@ -961,6 +1018,12 @@
         applyTheme(cur === 'marble' ? 'obsidian' : 'marble');
       });
 
+      // ---------- Minimalist Hairline SVG Icons ----------
+      const ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 0 2 20V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 22 20V5.5Z"/></svg>';
+      const ICON_LAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>';
+      const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.2 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9"/><path d="M9.9 5.2A10.3 10.3 0 0 1 12 5c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
       // ---------- Render Concept Cards ----------
       const gridEl = document.getElementById('atlasGrid');
       let activeFilter = 'all';
@@ -974,20 +1037,16 @@
           const isDone = c.status === 'done';
           const statusHtml = isDone
             ? '<span class="status-tag done">已完成</span>'
-            : '<span class="status-tag">卷宗筹备中</span>';
+            : '<span class="status-tag">待编纂</span>';
           const domainsHtml = c.domains.map((d) => `<span class="domain-chip">${d}</span>`).join('');
-          const actionsHtml = isDone
+          const footerRight = isDone
             ? `
-              <div class="folio-actions">
-                <button class="card-btn" type="button" data-read="${c.slug}">📜 古典卷宗阅览</button>
-                <a class="card-btn primary" href="./concepts/${c.slug}/">✦ 交互实验 ↗</a>
+              <div class="icon-actions">
+                <button class="icon-btn" type="button" data-read="${c.slug}" aria-label="阅览《${c.title}》" data-tip="阅览卷宗">${ICON_BOOK}</button>
+                <a class="icon-btn accent" href="./concepts/${c.slug}/" aria-label="进入《${c.title}》交互实验" data-tip="交互实验">${ICON_LAB}</a>
               </div>
             `
-            : `
-              <div class="folio-actions" style="grid-template-columns:1fr">
-                <span style="font-size:12.5px;color:var(--ink-muted);text-align:center;font-style:italic">待编纂 · In Preparation</span>
-              </div>
-            `;
+            : `<span style="font-size:12px;color:var(--ink-muted);font-style:italic;white-space:nowrap">In Preparation</span>`;
 
           return `
             <article class="folio-card ${isDone ? '' : 'planned'}">
@@ -995,17 +1054,19 @@
                 <div class="medallion">${c.symbol}</div>
                 ${statusHtml}
               </div>
-              <h3 class="folio-title">${c.title}</h3>
+              <h3 class="folio-title ${isDone ? 'folio-title-link' : ''}" ${isDone ? `data-read="${c.slug}"` : ''}>${c.title}</h3>
               <div class="folio-en">${c.en}</div>
               <p class="folio-desc">${c.summary}</p>
-              <div class="domain-row">${domainsHtml}</div>
-              ${actionsHtml}
+              <div class="folio-footer">
+                <div class="domain-row">${domainsHtml}</div>
+                ${footerRight}
+              </div>
             </article>
           `;
         }).join('');
 
-        gridEl.querySelectorAll('[data-read]').forEach((btn) => {
-          btn.addEventListener('click', () => openConceptReader(btn.dataset.read));
+        gridEl.querySelectorAll('[data-read]').forEach((el) => {
+          el.addEventListener('click', () => openConceptReader(el.dataset.read));
         });
       }
 
@@ -1347,21 +1408,29 @@
         sageTitleEl.innerHTML = `${cur.glyph} · ${cur.name} <span>${cur.sub}</span>`;
         sageDescEl.textContent = cur.desc;
         sageActionWrap.innerHTML = `
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="card-btn" type="button" id="sageReadBtn" style="padding:7px 12px">📜 阅览《${cur.conceptName}》</button>
-            <a class="card-btn primary" href="./concepts/${cur.slug}/" style="padding:7px 12px">✦ 交互实验 ↗</a>
+          <div class="icon-actions">
+            <button class="icon-btn" type="button" id="sageReadBtn" aria-label="阅览《${cur.conceptName}》" data-tip="阅览《${cur.conceptName}》">${ICON_BOOK}</button>
+            <a class="icon-btn accent" href="./concepts/${cur.slug}/" aria-label="进入《${cur.conceptName}》交互实验" data-tip="交互实验">${ICON_LAB}</a>
           </div>
         `;
         document.getElementById('sageReadBtn').addEventListener('click', () => openConceptReader(cur.slug));
       }
 
+      function syncPinToggleIcon() {
+        const label = pinsVisible ? '隐藏先贤图注' : '显示先贤图注';
+        togglePinsBtn.innerHTML = pinsVisible ? ICON_EYE : ICON_EYE_OFF;
+        togglePinsBtn.setAttribute('aria-label', label);
+        togglePinsBtn.setAttribute('data-tip', label);
+      }
+
       togglePinsBtn.addEventListener('click', () => {
         pinsVisible = !pinsVisible;
         frescoPinsEl.classList.toggle('hidden-pins', !pinsVisible);
-        togglePinsBtn.textContent = pinsVisible ? '✦ 隐藏先贤图注' : '✦ 显示先贤图注';
+        syncPinToggleIcon();
       });
 
       // Init
+      syncPinToggleIcon();
       renderSages();
       renderGrid();
 
