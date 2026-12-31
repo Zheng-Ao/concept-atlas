@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-greek-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-greek-light.svg" />
-    <img alt="ΑΤΛΑΣ ΕΝΝΟΙΩΝ (Concept Atlas) — ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ" src="./assets/banner-greek-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-minimal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-minimal-light.svg" />
+    <img alt="ΑΤΛΑΣ ΕΝΝΟΙΩΝ" src="./assets/banner-minimal-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -16,13 +16,7 @@
   <a href="#canon"><strong>✒️ 编纂凡例</strong></a>
 </p>
 
-> *「不懂几何者，不得入内。」* — 柏拉图学园门楣铭文 · *Μηδεὶς ἀγεωμέτρητος εἰσίτω*
-
-以**概念**为一等公民的个人知识图谱（*Ἄτλας Ἐννοιῶν*）。每个核心概念皆是一枚自包含的**概念胶囊**，在同一处收拢严谨定义、几何直觉、失效边界、零依赖数值验证脚本与交互式可视化实验。
-
-* **阅览页**：访问 [在线阅览页](https://zheng-ao.github.io/concept-atlas/)，欣赏带先贤交互图注的拉斐尔《雅典学院》湿壁画，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗。
-* **仓库源码阅读**：直接在 GitHub 浏览各概念目录下的 `README.md`（原生渲染 LaTeX 公式）。
-* **交互式实验**：通过 GitHub Pages 访问带有 `index.html` 的概念目录，在线拖拽参数验证几何直觉。
+以**概念**为一等公民的个人知识图谱。每个核心概念是一个自包含胶囊，收拢严谨定义、几何直觉、失效边界、数值验证与交互实验；可前往 [阅览页](https://zheng-ao.github.io/concept-atlas/) 沉浸阅读，或直接浏览下方总图。
 
 <p align="center">
   <picture>
