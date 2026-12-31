@@ -197,5 +197,5 @@ $$
 ## 关联概念
 
 * **前置基础**：行列式、矩阵的迹、奇异值分解（SVD）、常微分方程（ODE）
-* **平级对照**：[协方差矩阵](../covariance-matrix/README.md)（线性高斯变换 $x = \mu + \Sigma^{1/2} z$ 下，全局常值雅可比行列式即 $\sqrt{\det\Sigma}$）
+* **平级对照**：[协方差矩阵](../covariance-matrix/README.md)（线性高斯变换 $x = \mu + \Sigma^{1/2} z$ 下，全局常值雅可比行列式即 $\sqrt{\det\Sigma}$）、[各向同性与各向异性](../isotropy-vs-anisotropy/README.md)（各向异性扩散 $\partial_t u = \nabla\cdot(D\nabla u)$ 由散度算子驱动）
 * **直接延伸**：标准化流（Normalizing Flows）、连续流与流匹配（CNF / Flow Matching）、哈密顿动力学与 Liouville 定理

@@ -25,6 +25,7 @@
 | 概念 | 一句话直觉 | 状态 | 交互实验 |
 | :--- | :--- | :---: | :---: |
 | [协方差矩阵 (Covariance Matrix)](./concepts/covariance-matrix/README.md) | 对称半正定算子：将标准球拉伸并旋转为数据椭球 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/covariance-matrix/) |
+| [各向同性与各向异性 (Isotropy vs. Anisotropy)](./concepts/isotropy-vs-anisotropy/README.md) | 方向对称性与破缺：串联球面高斯、病态优化峡谷、保边扩散与大模型圆锥坍缩的统一几何语言 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/isotropy-vs-anisotropy/) |
 | 白化 (Whitening / ZCA & PCA) | 乘以 $\Sigma^{-1/2}$，把倾斜拉长的椭球压回各向同性球 | 计划中 | — |
 
 ### 多元微积分、微分几何与动力系统
@@ -32,6 +33,7 @@
 | 概念 | 一句话直觉 | 状态 | 交互实验 |
 | :--- | :--- | :---: | :---: |
 | [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 局部有向微元体积缩放比 $\det J$；连续流中退化为瞬时膨胀率 $\operatorname{tr}(J_v) = \nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
+| [各向同性与各向异性 (Isotropy vs. Anisotropy)](./concepts/isotropy-vs-anisotropy/README.md) | 旋转对称 $cI$ vs 定向张量 $U\Lambda U^\top$：决定优化峡谷条件数与物理扩散方向性 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/isotropy-vs-anisotropy/) |
 
 ---
 

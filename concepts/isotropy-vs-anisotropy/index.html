@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>各向同性 vs 各向异性实时实验室 · Concept Atlas</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --border: #24324a;
+      --border-strong: #334768;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f59e0b;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --danger: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb span.sep { color: var(--text-dim); }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    h1 .sym {
+      color: var(--accent);
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.7);
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Mode Bar */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: rgba(11, 16, 27, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active[data-mode="opt"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .mode-tab.active[data-mode="diff"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      box-shadow: 0 3px 12px rgba(234, 88, 12, 0.28);
+    }
+
+    .mode-tab.active[data-mode="rep"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.28);
+    }
+
+    .formula-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(21, 30, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .formula-pill strong { color: var(--accent); }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.94fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(21, 30, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+    }
+
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .regime-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .regime-badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    .regime-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .regime-badge.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: var(--danger);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip-toggle input { display: none; }
+
+    .chip-toggle .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .chip-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1c283d;
+    }
+
+    .chip-toggle.active .swatch { opacity: 1; }
+
+    .canvas-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.08 / 1;
+      max-height: 620px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .canvas-panel canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 11px;
+      bottom: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.8);
+      border: 1px solid rgba(51, 71, 104, 0.55);
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint strong { color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .experiments {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .experiments { grid-template-columns: 1fr; }
+    }
+
+    .exp-btn {
+      text-align: left;
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .exp-btn .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .exp-btn .exp-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel { padding: 15px 16px; }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coord-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .control-group { margin-bottom: 11px; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2c44;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: rgba(9, 14, 24, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      color: #ffffff;
+      background: #1e293b;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-primary.violet {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border-color: rgba(167, 139, 250, 0.6);
+    }
+
+    .btn-primary.active {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-cell {
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-cell .k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-cell .v {
+      font-family: var(--mono);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .metric-cell .sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .metric-cell.accent .v { color: var(--accent); }
+    .metric-cell.green .v { color: var(--green); }
+    .metric-cell.gold .v { color: var(--gold); }
+    .metric-cell.rose .v { color: var(--rose); }
+    .metric-cell.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .metric-cell.danger .v { color: var(--danger); }
+
+    .chart-wrap {
+      width: 100%;
+      height: 132px;
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .chart-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .insight-box {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.48;
+    }
+
+    .insight-box strong { color: var(--text); }
+
+    /* Spectrum Bars */
+    .spec-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(9, 14, 24, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .spec-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #1c273c;
+      overflow: hidden;
+    }
+
+    .spec-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="breadcrumb">
+          <span>Concept Atlas</span>
+          <span class="sep">/</span>
+          <span>Interactive Lab</span>
+        </div>
+        <h1>各向同性 vs 各向异性 <span class="sym">Isotropic vs. Anisotropic</span></h1>
+        <p class="subtitle">旋转对称性与破缺 · 病态优化峡谷 · 张量保边扩散 · 表征圆锥坍缩</p>
+      </div>
+      <div class="header-actions">
+        <a id="readmeLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas/blob/main/concepts/isotropy-vs-anisotropy/README.md" target="_blank" rel="noopener">查看概念笔记 README</a>
+        <a id="atlasLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener">返回 Concept Atlas 总图</a>
+      </div>
+    </header>
+
+    <!-- Mode Switch Bar -->
+    <div class="mode-bar">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="opt" type="button">⛰ 优化峡谷 · GD vs 预条件</button>
+        <button class="mode-tab" data-mode="diff" type="button">🔥 物理扩散 · 热核与保边去噪</button>
+        <button class="mode-tab" data-mode="rep" type="button">🌐 表征几何 · 圆锥坍缩与白化</button>
+      </div>
+      <div id="formulaPill" class="formula-pill">
+        <strong>f(x) = ½ xᵀHx</strong> &nbsp;·&nbsp; 各向同性 κ = 1 一步直达，各向异性 κ ≫ 1 锯齿震荡
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Left Stage -->
+      <section class="card stage-card">
+        <div class="stage-topbar">
+          <div id="regimeBadge" class="regime-badge warn">
+            <span class="dot"></span>
+            <span id="regimeText">强各向异性倾斜峡谷 (κ = 14.0)</span>
+          </div>
+          <div id="optLayers" class="layer-toggles">
+            <label class="chip-toggle active" data-opt="gd">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#fb7185"></span>普通 GD
+            </label>
+            <label class="chip-toggle active" data-opt="diag">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#f59e0b"></span>对角预条件 (类 Adam)
+            </label>
+            <label class="chip-toggle active" data-opt="newton">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#34d399"></span>完全白化 (H⁻¹)
+            </label>
+          </div>
+        </div>
+
+        <!-- Stage Canvas 1: Optimization -->
+        <div id="stageOpt" class="canvas-panel">
+          <canvas id="canvasOpt"></canvas>
+          <div class="canvas-hint">
+            拖动白色起点 <strong>x₀</strong>；虚线为直指最优点方向，红箭头为负梯度 <strong>−∇f(x₀)</strong>
+          </div>
+        </div>
+
+        <!-- Stage Canvas 2: Physical Diffusion -->
+        <div id="stageDiff" class="canvas-panel hidden">
+          <canvas id="canvasDiff"></canvas>
+          <div id="diffHint" class="canvas-hint">
+            点击画布任意处投放热脉冲；青色椭圆为理论扩散核 <strong>Σ(t) = 2tD</strong>
+          </div>
+        </div>
+
+        <!-- Stage Canvas 3: 3D Representation Sphere -->
+        <div id="stageRep" class="canvas-panel hidden">
+          <canvas id="canvasRep"></canvas>
+          <div class="canvas-hint">
+            拖拽旋转 3D 单位球面；观察向量从<strong>各向同性铺满球面</strong>塌缩进<strong>各向异性窄锥</strong>
+          </div>
+        </div>
+
+        <div id="legendOpt" class="legend-inline">
+          <span class="legend-item"><span class="legend-line" style="background:#fb7185"></span>普通梯度下降 GD</span>
+          <span class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>对角预条件 diag(H)⁻¹</span>
+          <span class="legend-item"><span class="legend-line" style="background:#34d399"></span>全矩阵白化 / 牛顿 H⁻¹</span>
+          <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span>等高线 f(x) = const</span>
+        </div>
+
+        <div id="legendDiff" class="legend-inline hidden">
+          <span class="legend-item"><span class="legend-line" style="background:#f97316"></span>高温度 / 高亮度区域</span>
+          <span class="legend-item"><span class="legend-line" style="background:#38bdf8"></span>扩散张量主轴椭圆 D</span>
+          <span class="legend-item"><span class="legend-line" style="background:#34d399"></span>实测热分布主轴协方差</span>
+        </div>
+
+        <div id="legendRep" class="legend-inline hidden">
+          <span class="legend-item"><span class="legend-line" style="background:#a78bfa"></span>归一化表征向量 hᵢ ∈ S²</span>
+          <span class="legend-item"><span class="legend-line" style="background:#fb7185"></span>平均主方向 μ (圆锥轴)</span>
+          <span class="legend-item"><span class="legend-line" style="background:#34d399"></span>白化后恢复球面均匀</span>
+        </div>
+
+        <!-- Guided Experiments -->
+        <div class="experiments">
+          <button class="exp-btn" id="expDiagFail" type="button">
+            <span class="exp-tag">实验 1 · 45° 对角预条件失效</span>
+            <span class="exp-desc">将峡谷转至 θ = 45°：对角缩放完全失效（κ_diag = κ），唯有全白化一步直达。</span>
+          </button>
+          <button class="exp-btn" id="expEdgeDenoise" type="button">
+            <span class="exp-tag">实验 2 · 各向异性保边去噪</span>
+            <span class="exp-desc">对比各向同性模糊 vs Perona-Malik：噪声被抹平，而锐利边缘得以锁定保留。</span>
+          </button>
+          <button class="exp-btn" id="expConeWhiten" type="button">
+            <span class="exp-tag">实验 3 · 圆锥坍缩与白化拯救</span>
+            <span class="exp-desc">复现大模型嵌入圆锥效应（平均余弦 &gt; 0.85），一键白化让有效秩重回满维。</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <!-- TAB 1 CONTROLS & TELEMETRY: Optimization -->
+        <div id="sideOpt">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>海森矩阵 H 几何参数</span>
+              <span class="coord-pill" id="optStartPill">x₀ = (2.10, 1.45)</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="optKappa">各向异性条件数 <strong>κ = λ₁ / λ₂</strong></label>
+                <span class="control-val" id="optKappaVal">14.0</span>
+              </div>
+              <input id="optKappa" type="range" min="1" max="40" step="0.5" value="14" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="optTheta">峡谷旋转倾角 <strong>θ</strong></label>
+                <span class="control-val" id="optThetaVal">35°</span>
+              </div>
+              <input id="optTheta" type="range" min="0" max="90" step="1" value="35" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="optLr">相对最优步长比例 <strong>η / η*</strong></label>
+                <span class="control-val" id="optLrVal">0.95×</span>
+              </div>
+              <input id="optLr" type="range" min="0.25" max="1.05" step="0.01" value="0.95" />
+            </div>
+
+            <div class="presets">
+              <button class="preset-btn" data-opt-preset="iso" type="button">各向同性圆碗 (κ=1)</button>
+              <button class="preset-btn" data-opt-preset="axis" type="button">轴对齐峡谷 (θ=0°)</button>
+              <button class="preset-btn" data-opt-preset="rot45" type="button">45° 强耦合峡谷</button>
+              <button class="preset-btn" data-opt-preset="extreme" type="button">极端病态 (κ=36)</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>各向异性遥测与收敛对比</span>
+              <span class="coord-pill" id="optAnglePill">夹角 66.2°</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell rose" id="optCondCell">
+                <div class="k"><span>原始条件数 κ(H)</span><span>GD 速率</span></div>
+                <div class="v" id="optCondVal">14.0</div>
+                <div class="sub" id="optGdSub">每步收缩 (κ−1)/(κ+1)=0.87</div>
+              </div>
+              <div class="metric-cell gold" id="optDiagCell">
+                <div class="k"><span>对角预条件 κ_diag</span><span>类 Adam</span></div>
+                <div class="v" id="optDiagVal">10.4</div>
+                <div class="sub" id="optDiagSub">θ=0° 降至 1；θ=45° 无效</div>
+              </div>
+              <div class="metric-cell accent">
+                <div class="k"><span>分数各向异性 FA</span><span>∈ [0, 1]</span></div>
+                <div class="v" id="optFaVal">0.927</div>
+                <div class="sub" id="optPrSub">有效秩 PR = 1.14 / 2.00</div>
+              </div>
+              <div class="metric-cell green">
+                <div class="k"><span>梯度偏离角</span><span>∠(−∇f, −x₀)</span></div>
+                <div class="v" id="optMisalignVal">66.2°</div>
+                <div class="sub">各向同性时严格为 0.0°</div>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="optLossChart"></canvas>
+            </div>
+
+            <div class="insight-box" id="optInsight">
+              负梯度方向与直指最优点的方向偏离 <strong>66°</strong>，普通 GD 被迫在峡谷两壁来回弹跳。
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2 CONTROLS & TELEMETRY: Diffusion -->
+        <div id="sideDiff" class="hidden">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>扩散模式与张量控制</span>
+              <span class="coord-pill" id="diffStepPill">step = 0</span>
+            </div>
+
+            <div class="seg-row">
+              <button id="diffSubImpulse" class="seg-btn active" type="button">点热源张量扩散</button>
+              <button id="diffSubDenoise" class="seg-btn" type="button">含噪边缘保边去噪</button>
+            </div>
+
+            <!-- Impulse Controls -->
+            <div id="diffImpulseCtrl">
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="diffRatio">张量各向异性比 <strong>d∥ / d⊥</strong></label>
+                  <span class="control-val" id="diffRatioVal">12.0</span>
+                </div>
+                <input id="diffRatio" type="range" min="1" max="24" step="0.5" value="12" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="diffAngle">主扩散方向角 <strong>θ</strong></label>
+                  <span class="control-val" id="diffAngleVal">30°</span>
+                </div>
+                <input id="diffAngle" type="range" min="0" max="180" step="2" value="30" />
+              </div>
+
+              <div class="presets">
+                <button class="preset-btn" data-diff-preset="iso" type="button">各向同性圆形 (1:1)</button>
+                <button class="preset-btn" data-diff-preset="horiz" type="button">水平纤维束 (16:1)</button>
+                <button class="preset-btn" data-diff-preset="diag" type="button">斜向纤维 (20:1, 45°)</button>
+              </div>
+            </div>
+
+            <!-- Denoise Controls -->
+            <div id="diffDenoiseCtrl" class="hidden">
+              <div class="seg-row" style="margin-bottom:10px">
+                <button id="denoiseIsoBtn" class="seg-btn" type="button">各向同性热模糊</button>
+                <button id="denoiseAnisoBtn" class="seg-btn active" type="button">Perona-Malik 保边</button>
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="pmKappa">边缘梯度阈值 <strong>K</strong> (越小保边越强)</label>
+                  <span class="control-val" id="pmKappaVal">0.12</span>
+                </div>
+                <input id="pmKappa" type="range" min="0.03" max="0.40" step="0.01" value="0.12" />
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button id="diffPlayBtn" class="btn btn-primary" type="button">⏸ 暂停模拟</button>
+              <button id="diffResetBtn" class="btn" type="button">重置场景</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>扩散场遥测</span>
+              <span class="coord-pill" id="diffModePill">∂u/∂t = ∇·(D∇u)</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell accent">
+                <div class="k"><span id="dm1Label">张量 FA</span><span>∈ [0, 1]</span></div>
+                <div class="v" id="dm1Val">0.913</div>
+                <div class="sub" id="dm1Sub">理论轴比 √(d∥/d⊥)=3.46</div>
+              </div>
+              <div class="metric-cell green">
+                <div class="k"><span id="dm2Label">热分布实测轴比</span><span>√(λ₁/λ₂)</span></div>
+                <div class="v" id="dm2Val">1.00</div>
+                <div class="sub" id="dm2Sub">应收敛至 √(d∥/d⊥)</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span id="dm3Label">主轴扩散率 d∥</span><span>沿纤维方向</span></div>
+                <div class="v" id="dm3Val">1.00</div>
+                <div class="sub" id="dm3Sub">垂直阻断率 d⊥ = 0.08</div>
+              </div>
+              <div class="metric-cell rose">
+                <div class="k"><span id="dm4Label">有效秩 PR</span><span>∈ [1, 2]</span></div>
+                <div class="v" id="dm4Val">1.17</div>
+                <div class="sub" id="dm4Sub">各向同性时 PR = 2.00</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="diffInsight">
+              点热源在张量 <strong>D</strong> 下扩散为协方差 <strong>Σ(t) = 2tD</strong> 的高斯椭球：各向同性是均匀圆，各向异性沿主方向高速延展。
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3 CONTROLS & TELEMETRY: Representation Cone -->
+        <div id="sideRep" class="hidden">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>嵌入空间控制 (N = 200, S²)</span>
+              <span class="coord-pill" id="repStatePill">原始嵌入</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="repBeta">圆锥集中度 <strong>β</strong> (越大越各向异性)</label>
+                <span class="control-val" id="repBetaVal">5.50</span>
+              </div>
+              <input id="repBeta" type="range" min="0" max="12" step="0.1" value="5.5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="repEps">收缩白化正则 <strong>ε</strong> ((Σ + εI)⁻¹/²)</label>
+                <span class="control-val" id="repEpsVal">0.02</span>
+              </div>
+              <input id="repEps" type="range" min="0.001" max="0.50" step="0.005" value="0.02" />
+            </div>
+
+            <div class="action-row">
+              <button id="repWhitenBtn" class="btn btn-primary violet" type="button">✦ 一键中心化白化</button>
+              <button id="repResampleBtn" class="btn" type="button">重采样</button>
+            </div>
+
+            <div class="presets">
+              <button class="preset-btn" data-rep-preset="iso" type="button">完美各向同性 (β=0)</button>
+              <button class="preset-btn" data-rep-preset="mild" type="button">轻度偏移 (β=2.2)</button>
+              <button class="preset-btn" data-rep-preset="cone" type="button">LLM 窄锥坍缩 (β=7.5)</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>表征谱分析与成对余弦分布</span>
+              <span class="coord-pill" id="repCosPill">E[cos] = +0.86</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell rose" id="repCosCell">
+                <div class="k"><span>平均成对余弦</span><span>各向同性 ≈ 0</span></div>
+                <div class="v" id="repCosVal">+0.858</div>
+                <div class="sub">越高说明向量越挤在一起</div>
+              </div>
+              <div class="metric-cell accent">
+                <div class="k"><span>有效秩 PR</span><span>满维 = 3.00</span></div>
+                <div class="v" id="repPrVal">1.07</div>
+                <div class="sub" id="repCondSub">条件数 κ = 31.4</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span>3D 分数各向异性 FA</span><span>∈ [0, 1]</span></div>
+                <div class="v" id="repFaVal">0.962</div>
+                <div class="sub">0 = 球面均匀，1 = 塌成一线</div>
+              </div>
+              <div class="metric-cell green">
+                <div class="k"><span>平均向量模长 ‖μ‖</span><span>集中强度</span></div>
+                <div class="v" id="repNormVal">0.926</div>
+                <div class="sub">均匀球面时 ‖μ‖ ≈ 0</div>
+              </div>
+            </div>
+
+            <div class="spec-bars">
+              <div class="spec-row">
+                <span style="color:var(--gold)">λ₁</span>
+                <div class="spec-track"><div class="spec-fill" id="barL1" style="width:90%;background:var(--gold)"></div></div>
+                <span id="txtL1" style="text-align:right">0.92</span>
+              </div>
+              <div class="spec-row">
+                <span style="color:var(--accent)">λ₂</span>
+                <div class="spec-track"><div class="spec-fill" id="barL2" style="width:12%;background:var(--accent)"></div></div>
+                <span id="txtL2" style="text-align:right">0.04</span>
+              </div>
+              <div class="spec-row">
+                <span style="color:var(--teal)">λ₃</span>
+                <div class="spec-track"><div class="spec-fill" id="barL3" style="width:10%;background:var(--teal)"></div></div>
+                <span id="txtL3" style="text-align:right">0.04</span>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="repHistChart"></canvas>
+            </div>
+
+            <div class="insight-box" id="repInsight">
+              绝大多数向量挤在狭窄圆锥内，任意两个无关样本的余弦相似度都被拉高至 <strong>+0.86</strong>；点击「一键中心化白化」即可恢复各向同性。
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Shared DOM ----------
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const formulaPill = document.getElementById('formulaPill');
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeText = document.getElementById('regimeText');
+      const optLayersEl = document.getElementById('optLayers');
+
+      const stages = {
+        opt: document.getElementById('stageOpt'),
+        diff: document.getElementById('stageDiff'),
+        rep: document.getElementById('stageRep')
+      };
+      const legends = {
+        opt: document.getElementById('legendOpt'),
+        diff: document.getElementById('legendDiff'),
+        rep: document.getElementById('legendRep')
+      };
+      const sides = {
+        opt: document.getElementById('sideOpt'),
+        diff: document.getElementById('sideDiff'),
+        rep: document.getElementById('sideRep')
+      };
+
+      const canvasOpt = document.getElementById('canvasOpt');
+      const optLossChart = document.getElementById('optLossChart');
+      const canvasDiff = document.getElementById('canvasDiff');
+      const canvasRep = document.getElementById('canvasRep');
+      const repHistChart = document.getElementById('repHistChart');
+
+      // ---------- Utility: Anisotropy Metrics ----------
+      function spectralMetrics(eigs) {
+        const d = eigs.length;
+        const pos = eigs.map((v) => Math.max(1e-12, v));
+        const maxL = Math.max(...pos);
+        const minL = Math.min(...pos);
+        const sum = pos.reduce((a, b) => a + b, 0);
+        const sumSq = pos.reduce((a, b) => a + b * b, 0);
+        const mean = sum / d;
+        const varSum = pos.reduce((a, b) => a + (b - mean) * (b - mean), 0);
+        const fa = Math.sqrt((d / (d - 1)) * (varSum / Math.max(1e-15, sumSq)));
+        const pr = (sum * sum) / Math.max(1e-15, sumSq);
+        const kappa = maxL / minL;
+        return { kappa, fa, pr };
+      }
+
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        if (w < 8 || h < 8) return null;
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.2, hs = 8) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(hs, Math.max(5, len * 0.3));
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(ang) * head * 0.55, y2 - Math.sin(ang) * head * 0.55);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ---------- Global App State ----------
+      const app = {
+        mode: 'opt',
+        // Tab 1: Optimization
+        opt: {
+          kappa: 14,
+          thetaDeg: 35,
+          lrRatio: 0.95,
+          x0: [2.1, 1.45],
+          dragging: false,
+          hover: false,
+          show: { gd: true, diag: true, newton: true }
+        },
+        // Tab 2: Diffusion
+        diff: {
+          sub: 'impulse', // 'impulse' | 'denoise'
+          ratio: 12,
+          angleDeg: 30,
+          denoiseType: 'aniso', // 'iso' | 'aniso'
+          pmK: 0.12,
+          playing: true,
+          stepCount: 0,
+          N: 64,
+          u: null,
+          uNext: null,
+          cleanMask: null,
+          painting: false
+        },
+        // Tab 3: Representation Sphere
+        rep: {
+          beta: 5.5,
+          eps: 0.02,
+          seed: 2026,
+          whitenedTarget: 0,
+          w: 0,
+          animating: false,
+          animStart: 0,
+          animFrom: 0,
+          animTo: 0,
+          yaw: 0.65,
+          pitch: 0.38,
+          dragging: false,
+          lastPtr: [0, 0],
+          baseZ: []
+        }
+      };
+
+      // ============================================================
+      // TAB 1: OPTIMIZATION LANDSCAPE
+      // ============================================================
+      const optKappaEl = document.getElementById('optKappa');
+      const optKappaVal = document.getElementById('optKappaVal');
+      const optThetaEl = document.getElementById('optTheta');
+      const optThetaVal = document.getElementById('optThetaVal');
+      const optLrEl = document.getElementById('optLr');
+      const optLrVal = document.getElementById('optLrVal');
+      const optStartPill = document.getElementById('optStartPill');
+      const optAnglePill = document.getElementById('optAnglePill');
+      const optCondCell = document.getElementById('optCondCell');
+      const optCondVal = document.getElementById('optCondVal');
+      const optGdSub = document.getElementById('optGdSub');
+      const optDiagCell = document.getElementById('optDiagCell');
+      const optDiagVal = document.getElementById('optDiagVal');
+      const optDiagSub = document.getElementById('optDiagSub');
+      const optFaVal = document.getElementById('optFaVal');
+      const optPrSub = document.getElementById('optPrSub');
+      const optMisalignVal = document.getElementById('optMisalignVal');
+      const optInsight = document.getElementById('optInsight');
+
+      function getHessian(kappa, thetaDeg) {
+        const th = (thetaDeg * Math.PI) / 180;
+        const c = Math.cos(th), s = Math.sin(th);
+        const h00 = kappa * c * c + s * s;
+        const h11 = kappa * s * s + c * c;
+        const h01 = (kappa - 1) * s * c;
+        return { h00, h01, h11, th, c, s };
+      }
+
+      function runOptimizers() {
+        const { kappa, thetaDeg, lrRatio, x0 } = app.opt;
+        const H = getHessian(kappa, thetaDeg);
+        const loss = (x) => 0.5 * (H.h00 * x[0] * x[0] + 2 * H.h01 * x[0] * x[1] + H.h11 * x[1] * x[1]);
+        const grad = (x) => [H.h00 * x[0] + H.h01 * x[1], H.h01 * x[0] + H.h11 * x[1]];
+        const detH = H.h00 * H.h11 - H.h01 * H.h01;
+
+        const steps = 36;
+        // 1. Plain GD with lr = lrRatio * 2 / (kappa + 1)
+        const lrGd = lrRatio * (2 / (kappa + 1));
+        const trajGd = [[...x0]];
+        const lossGd = [loss(x0)];
+        let p = [...x0];
+        for (let k = 0; k < steps; k++) {
+          const g = grad(p);
+          p = [p[0] - lrGd * g[0], p[1] - lrGd * g[1]];
+          if (Math.hypot(p[0], p[1]) > 50) {
+            trajGd.push(p);
+            lossGd.push(loss(p));
+            break;
+          }
+          trajGd.push(p);
+          lossGd.push(loss(p));
+        }
+
+        // 2. Diagonal preconditioned GD: x <- x - lrDiag * diag(H)^(-1) * grad
+        // Exact eigenvalues of diag(H)^(-1/2) H diag(H)^(-1/2) are 1 ± rhoH, so optimal lr = 1.0
+        const lrDiag = lrRatio * 1.0;
+        const trajDiag = [[...x0]];
+        const lossDiag = [loss(x0)];
+        p = [...x0];
+        for (let k = 0; k < steps; k++) {
+          const g = grad(p);
+          p = [p[0] - lrDiag * (g[0] / H.h00), p[1] - lrDiag * (g[1] / H.h11)];
+          if (Math.hypot(p[0], p[1]) > 50) {
+            trajDiag.push(p);
+            lossDiag.push(loss(p));
+            break;
+          }
+          trajDiag.push(p);
+          lossDiag.push(loss(p));
+        }
+
+        // 3. Full Newton / Whitened: x <- x - lrRatio * H^(-1) grad
+        const trajNewt = [[...x0]];
+        const lossNewt = [loss(x0)];
+        p = [...x0];
+        for (let k = 0; k < steps; k++) {
+          const g = grad(p);
+          const stepX = (H.h11 * g[0] - H.h01 * g[1]) / detH;
+          const stepY = (-H.h01 * g[0] + H.h00 * g[1]) / detH;
+          p = [p[0] - lrRatio * stepX, p[1] - lrRatio * stepY];
+          trajNewt.push(p);
+          lossNewt.push(loss(p));
+        }
+
+        const rhoH = Math.abs(H.h01) / Math.sqrt(H.h00 * H.h11);
+        const kappaDiag = (1 + rhoH) / Math.max(1e-9, 1 - rhoH);
+
+        // Gradient misalignment angle at x0: angle between -grad(x0) and -x0
+        const g0 = grad(x0);
+        const nG = Math.hypot(g0[0], g0[1]);
+        const nX = Math.hypot(x0[0], x0[1]);
+        let angleDeg = 0;
+        if (nG > 1e-8 && nX > 1e-8) {
+          const cosA = Math.max(-1, Math.min(1, (g0[0] * x0[0] + g0[1] * x0[1]) / (nG * nX)));
+          angleDeg = (Math.acos(cosA) * 180) / Math.PI;
+        }
+
+        return { H, g0, trajGd, lossGd, trajDiag, lossDiag, trajNewt, lossNewt, kappaDiag, angleDeg };
+      }
+
+      const OPT_WORLD = 3.6;
+
+      function renderOpt() {
+        const s = setupHiDPI(canvasOpt);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const scale = Math.min(w, h) / (2 * OPT_WORLD);
+        const cx = w / 2, cy = h / 2;
+        const toC = (wx, wy) => [cx + wx * scale, cy - wy * scale];
+
+        const { kappa, thetaDeg, x0, show } = app.opt;
+        const res = runOptimizers();
+        const { H, g0, trajGd, trajDiag, trajNewt, kappaDiag, angleDeg } = res;
+
+        // Grid
+        ctx.strokeStyle = 'rgba(51, 71, 104, 0.25)';
+        ctx.lineWidth = 1;
+        for (let k = -3; k <= 3; k++) {
+          const [gx] = toC(k, 0);
+          const [, gy] = toC(0, k);
+          ctx.strokeStyle = k === 0 ? 'rgba(148,163,184,0.3)' : 'rgba(51,71,104,0.22)';
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Principal axes of Hessian
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+        ctx.lineWidth = 1.1;
+        const [u1a, u1b] = [toC(-4 * H.c, -4 * H.s), toC(4 * H.c, 4 * H.s)];
+        const [u2a, u2b] = [toC(4 * H.s, -4 * H.c), toC(-4 * H.s, 4 * H.c)];
+        ctx.beginPath(); ctx.moveTo(...u1a); ctx.lineTo(...u1b); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(...u2a); ctx.lineTo(...u2b); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Quadratic contour ellipses: 0.5 * (kappa * u^2 + 1 * v^2) = c -> semi-axes sqrt(2c/kappa), sqrt(2c)
+        const levels = [0.25, 0.8, 1.8, 3.5, 6.0, 9.5, 14.0, 20.0, 28.0, 40.0];
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-H.th);
+        levels.forEach((lv, idx) => {
+          const rx = Math.sqrt((2 * lv) / kappa) * scale;
+          const ry = Math.sqrt(2 * lv) * scale;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(56, 189, 248, ${Math.max(0.015, 0.055 - idx * 0.004)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0.14, 0.42 - idx * 0.025)})`;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Global minimum marker at (0, 0)
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#34d399';
+        ctx.fill();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.fillText('x*', cx + 8, cy - 6);
+
+        // Helper to draw trajectory
+        function drawTraj(pts, color, lw) {
+          if (pts.length < 2) return;
+          ctx.beginPath();
+          pts.forEach((pt, idx) => {
+            const [px, py] = toC(pt[0], pt[1]);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+          for (let i = 1; i < Math.min(pts.length, 22); i++) {
+            const [px, py] = toC(pts[i][0], pts[i][1]);
+            ctx.beginPath();
+            ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+          }
+        }
+
+        if (show.newton) drawTraj(trajNewt, '#34d399', 2.4);
+        if (show.diag) drawTraj(trajDiag, '#f59e0b', 2.1);
+        if (show.gd) drawTraj(trajGd, '#fb7185', 2.2);
+
+        // Direction comparison arrows at x0: true optimum (-x0) vs negative gradient (-g0)
+        const [x0c, y0c] = toC(x0[0], x0[1]);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x0c, y0c); ctx.lineTo(cx, cy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        const gLen = Math.hypot(g0[0], g0[1]);
+        if (gLen > 1e-6) {
+          const arrowLen = 0.85;
+          const [gx, gy] = toC(x0[0] - (g0[0] / gLen) * arrowLen, x0[1] - (g0[1] / gLen) * arrowLen);
+          drawArrow(ctx, x0c, y0c, gx, gy, '#fb7185', 2.6, 9);
+        }
+
+        // Draggable Start Point Handle x0
+        const rGlow = app.opt.dragging || app.opt.hover ? 16 : 12;
+        const g = ctx.createRadialGradient(x0c, y0c, 2, x0c, y0c, rGlow);
+        g.addColorStop(0, 'rgba(255,255,255,0.72)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x0c, y0c, rGlow, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x0c, y0c, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px ui-monospace, monospace';
+        ctx.fillText('x₀', x0c + 10, y0c - 8);
+
+        ctx.restore();
+
+        // Update Telemetry & Convergence Chart
+        const spec = spectralMetrics([kappa, 1]);
+        optStartPill.textContent = `x₀ = (${x0[0].toFixed(2)}, ${x0[1].toFixed(2)})`;
+        optAnglePill.textContent = `夹角 ${angleDeg.toFixed(1)}°`;
+        optCondVal.textContent = kappa.toFixed(1);
+        optGdSub.textContent = `每步最坏收缩 ${((kappa - 1) / (kappa + 1)).toFixed(3)}`;
+        optDiagVal.textContent = kappaDiag.toFixed(1);
+        optDiagSub.textContent = Math.abs(kappaDiag - 1) < 0.08
+          ? '✓ 轴对齐：完美消除各向异性'
+          : (Math.abs(kappaDiag - kappa) / kappa < 0.06
+            ? '✗ 45° 耦合：对角缩放彻底失效！'
+            : `仅改善 ${((1 - kappaDiag / kappa) * 100).toFixed(0)}%`);
+        optFaVal.textContent = spec.fa.toFixed(3);
+        optPrSub.textContent = `有效秩 PR = ${spec.pr.toFixed(2)} / 2.00`;
+        optMisalignVal.textContent = `${angleDeg.toFixed(1)}°`;
+
+        optCondCell.classList.toggle('danger', kappa >= 10);
+        optDiagCell.classList.toggle('danger', kappaDiag >= 10);
+
+        regimeBadge.className = 'regime-badge';
+        if (kappa <= 1.2) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `各向同性圆碗 (κ = ${kappa.toFixed(1)}，−∇f 直指最优点)`;
+          optInsight.innerHTML =
+            `<strong>完全各向同性（H = I）：</strong>所有方向曲率一致，负梯度与最优点方向夹角为 <strong>0°</strong>，三种优化器几乎重叠、一步直达谷底！`;
+        } else if (Math.abs(thetaDeg - 45) <= 4 && kappa >= 6) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `45° 强耦合峡谷 (κ = ${kappa.toFixed(1)}，对角预条件失效)`;
+          optInsight.innerHTML =
+            `<strong>直击对角预条件陷阱！</strong>在 θ = 45° 时，diag(H) 退化为纯标量倍单位阵，因此对角预条件（金线）与普通 GD（红线）<strong>完全重合</strong>，唯有全白化 H⁻¹（绿线）一步直达！`;
+        } else if (thetaDeg <= 3 || thetaDeg >= 87) {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `轴对齐各向异性峡谷 (κ = ${kappa.toFixed(1)}，对角预条件有效)`;
+          optInsight.innerHTML =
+            `<strong>坐标轴对齐的各向异性：</strong>此时海森矩阵是对角阵，普通 GD 剧烈锯齿震荡，但<strong>对角预条件（金线）</strong>可把峡谷完美拉回圆碗，直接与牛顿法重合！`;
+        } else {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `倾斜各向异性峡谷 (κ = ${kappa.toFixed(1)}, θ = ${thetaDeg}°)`;
+          optInsight.innerHTML =
+            `当前负梯度偏离真实最优方向 <strong>${angleDeg.toFixed(1)}°</strong>。试着拖动 θ 从 <strong>0° 到 45°</strong>，观察对角预条件（金线）如何由“一步直达”退化为“剧烈震荡”。`;
+        }
+
+        renderOptChart(res);
+      }
+
+      function renderOptChart(res) {
+        const s = setupHiDPI(optLossChart);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const padL = 36, padR = 12, padT = 18, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxSteps = 35;
+        const f0 = Math.max(1e-8, res.lossGd[0]);
+        const minLog = -6, maxLog = 0.5;
+
+        const toX = (k) => padL + (k / maxSteps) * pw;
+        const toY = (val) => {
+          const lg = Math.log10(Math.max(1e-8, val / f0));
+          const clamped = Math.max(minLog, Math.min(maxLog, lg));
+          return padT + ((maxLog - clamped) / (maxLog - minLog)) * ph;
+        };
+
+        // Grid
+        ctx.strokeStyle = 'rgba(51, 71, 104, 0.35)';
+        ctx.lineWidth = 1;
+        [0, -2, -4, -6].forEach((lv) => {
+          const y = padT + ((maxLog - lv) / (maxLog - minLog)) * ph;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`1e${lv}`, padL - 5, y);
+        });
+
+        // Header legend
+        ctx.textAlign = 'left';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillStyle = '#fb7185'; ctx.fillText('— GD', padL + 2, 9);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText('— Diag', padL + 44, 9);
+        ctx.fillStyle = '#34d399'; ctx.fillText('— Newton(H⁻¹)', padL + 98, 9);
+        ctx.fillStyle = '#64748b'; ctx.fillText('log₁₀(f/f₀)', padL + pw - 62, 9);
+
+        function plotCurve(arr, col) {
+          ctx.beginPath();
+          arr.forEach((v, idx) => {
+            if (idx > maxSteps) return;
+            const x = toX(idx), y = toY(v);
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        if (app.opt.show.newton) plotCurve(res.lossNewt, '#34d399');
+        if (app.opt.show.diag) plotCurve(res.lossDiag, '#f59e0b');
+        if (app.opt.show.gd) plotCurve(res.lossGd, '#fb7185');
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [0, 10, 20, 30].forEach((k) => ctx.fillText(`k=${k}`, toX(k), padT + ph + 4));
+        ctx.restore();
+      }
+
+      // ============================================================
+      // TAB 2: PHYSICAL DIFFUSION & PERONA-MALIK EDGE PRESERVING
+      // ============================================================
+      const diffSubImpulse = document.getElementById('diffSubImpulse');
+      const diffSubDenoise = document.getElementById('diffSubDenoise');
+      const diffImpulseCtrl = document.getElementById('diffImpulseCtrl');
+      const diffDenoiseCtrl = document.getElementById('diffDenoiseCtrl');
+      const diffRatioEl = document.getElementById('diffRatio');
+      const diffRatioVal = document.getElementById('diffRatioVal');
+      const diffAngleEl = document.getElementById('diffAngle');
+      const diffAngleVal = document.getElementById('diffAngleVal');
+      const denoiseIsoBtn = document.getElementById('denoiseIsoBtn');
+      const denoiseAnisoBtn = document.getElementById('denoiseAnisoBtn');
+      const pmKappaEl = document.getElementById('pmKappa');
+      const pmKappaVal = document.getElementById('pmKappaVal');
+      const diffPlayBtn = document.getElementById('diffPlayBtn');
+      const diffResetBtn = document.getElementById('diffResetBtn');
+      const diffStepPill = document.getElementById('diffStepPill');
+      const diffModePill = document.getElementById('diffModePill');
+      const diffHint = document.getElementById('diffHint');
+      const dm1Label = document.getElementById('dm1Label'), dm1Val = document.getElementById('dm1Val'), dm1Sub = document.getElementById('dm1Sub');
+      const dm2Label = document.getElementById('dm2Label'), dm2Val = document.getElementById('dm2Val'), dm2Sub = document.getElementById('dm2Sub');
+      const dm3Label = document.getElementById('dm3Label'), dm3Val = document.getElementById('dm3Val'), dm3Sub = document.getElementById('dm3Sub');
+      const dm4Label = document.getElementById('dm4Label'), dm4Val = document.getElementById('dm4Val'), dm4Sub = document.getElementById('dm4Sub');
+      const diffInsight = document.getElementById('diffInsight');
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = app.diff.N;
+      offCanvas.height = app.diff.N;
+      const offCtx = offCanvas.getContext('2d');
+      const offImg = offCtx.createImageData(app.diff.N, app.diff.N);
+
+      function initDiffField() {
+        const N = app.diff.N;
+        app.diff.u = new Float32Array(N * N);
+        app.diff.uNext = new Float32Array(N * N);
+        app.diff.cleanMask = new Float32Array(N * N);
+        app.diff.stepCount = 0;
+
+        if (app.diff.sub === 'impulse') {
+          dropHeatPulse(N * 0.5, N * 0.5, 1.0, 2.2);
+        } else {
+          // Geometric shape (bright tilted bar + circle) + deterministic Gaussian noise
+          const rand = mulberry32(888);
+          for (let j = 0; j < N; j++) {
+            for (let i = 0; i < N; i++) {
+              const x = (i - N * 0.5) / (N * 0.5);
+              const y = (j - N * 0.5) / (N * 0.5);
+              const inBox = Math.abs(x + 0.25) < 0.32 && Math.abs(y) < 0.48;
+              const inCircle = Math.hypot(x - 0.42, y - 0.05) < 0.26;
+              const clean = (inBox || inCircle) ? 0.85 : 0.14;
+              app.diff.cleanMask[j * N + i] = clean;
+              const u1 = Math.max(1e-6, rand()), u2 = rand();
+              const noise = 0.12 * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+              app.diff.u[j * N + i] = Math.max(0, Math.min(1, clean + noise));
+            }
+          }
+        }
+      }
+
+      function dropHeatPulse(cx, cy, amp = 1.0, sigma = 2.1) {
+        const N = app.diff.N;
+        const u = app.diff.u;
+        const s2 = 2 * sigma * sigma;
+        for (let j = 1; j < N - 1; j++) {
+          for (let i = 1; i < N - 1; i++) {
+            const d2 = (i - cx) * (i - cx) + (j - cy) * (j - cy);
+            if (d2 < 9 * s2) {
+              u[j * N + i] = Math.min(1.6, u[j * N + i] + amp * Math.exp(-d2 / s2));
+            }
+          }
+        }
+      }
+
+      function getDiffTensor() {
+        const dPar = 1.0;
+        const dPerp = 1.0 / app.diff.ratio;
+        const th = (app.diff.angleDeg * Math.PI) / 180;
+        const c = Math.cos(th), s = Math.sin(th);
+        // Canvas Y goes down, math angle CCW -> flip sin sign for grid (i=x, j=yDown)
+        const sg = -s;
+        const Dxx = dPar * c * c + dPerp * sg * sg;
+        const Dyy = dPar * sg * sg + dPerp * c * c;
+        const Dxy = (dPar - dPerp) * c * sg;
+        return { dPar, dPerp, Dxx, Dyy, Dxy, th, c, s };
+      }
+
+      function stepDiffPDE() {
+        const N = app.diff.N;
+        const u = app.diff.u;
+        const un = app.diff.uNext;
+
+        if (app.diff.sub === 'impulse') {
+          const { Dxx, Dyy, Dxy } = getDiffTensor();
+          const dt = 0.08;
+          for (let j = 1; j < N - 1; j++) {
+            const row = j * N;
+            for (let i = 1; i < N - 1; i++) {
+              const idx = row + i;
+              const uxx = u[idx + 1] - 2 * u[idx] + u[idx - 1];
+              const uyy = u[idx + N] - 2 * u[idx] + u[idx - N];
+              const uxy = 0.25 * (u[idx + N + 1] - u[idx + N - 1] - u[idx - N + 1] + u[idx - N - 1]);
+              un[idx] = Math.max(0, u[idx] + dt * (Dxx * uxx + 2 * Dxy * uxy + Dyy * uyy));
+            }
+          }
+        } else {
+          // Perona-Malik anisotropic edge-preserving vs isotropic heat diffusion
+          const dt = 0.14;
+          const isAniso = app.diff.denoiseType === 'aniso';
+          const K2 = app.diff.pmK * app.diff.pmK;
+          for (let j = 1; j < N - 1; j++) {
+            const row = j * N;
+            for (let i = 1; i < N - 1; i++) {
+              const idx = row + i;
+              const cVal = u[idx];
+              const dN = u[idx - N] - cVal;
+              const dS = u[idx + N] - cVal;
+              const dE = u[idx + 1] - cVal;
+              const dW = u[idx - 1] - cVal;
+              if (isAniso) {
+                const cN = 1 / (1 + (dN * dN) / K2);
+                const cS = 1 / (1 + (dS * dS) / K2);
+                const cE = 1 / (1 + (dE * dE) / K2);
+                const cW = 1 / (1 + (dW * dW) / K2);
+                un[idx] = cVal + dt * (cN * dN + cS * dS + cE * dE + cW * dW);
+              } else {
+                un[idx] = cVal + dt * (dN + dS + dE + dW);
+              }
+            }
+          }
+        }
+
+        // Neumann zero-flux boundary copy
+        for (let i = 0; i < N; i++) {
+          un[i] = un[N + i];
+          un[(N - 1) * N + i] = un[(N - 2) * N + i];
+          un[i * N] = un[i * N + 1];
+          un[i * N + (N - 1)] = un[i * N + (N - 2)];
+        }
+
+        app.diff.u = un;
+        app.diff.uNext = u;
+        app.diff.stepCount++;
+      }
+
+      function colormapHeat(v) {
+        const t = Math.max(0, Math.min(1, v));
+        // Deep navy -> electric cyan -> amber -> glowing white
+        if (t < 0.35) {
+          const u = t / 0.35;
+          return [Math.round(9 + 18 * u), Math.round(14 + 58 * u), Math.round(26 + 98 * u)];
+        } else if (t < 0.7) {
+          const u = (t - 0.35) / 0.35;
+          return [Math.round(27 + 215 * u), Math.round(72 + 86 * u), Math.round(124 - 84 * u)];
+        } else {
+          const u = (t - 0.7) / 0.3;
+          return [Math.round(242 + 13 * u), Math.round(158 + 94 * u), Math.round(40 + 205 * u)];
+        }
+      }
+
+      function renderDiff() {
+        const s = setupHiDPI(canvasDiff);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const N = app.diff.N;
+        const u = app.diff.u;
+
+        // Normalize visual peak for impulse so expanding plume stays bright and vivid
+        let maxVal = 0.01;
+        if (app.diff.sub === 'impulse') {
+          for (let i = 0; i < u.length; i++) if (u[i] > maxVal) maxVal = u[i];
+        } else {
+          maxVal = 1.0;
+        }
+
+        const data = offImg.data;
+        for (let i = 0; i < u.length; i++) {
+          const val = app.diff.sub === 'impulse' ? Math.pow(u[i] / maxVal, 0.72) : u[i];
+          const [r, g, b] = app.diff.sub === 'impulse'
+            ? colormapHeat(val)
+            : [
+                Math.round(12 + 220 * Math.max(0, Math.min(1, val))),
+                Math.round(20 + 228 * Math.max(0, Math.min(1, val))),
+                Math.round(36 + 216 * Math.max(0, Math.min(1, val)))
+              ];
+          const p = i * 4;
+          data[p] = r; data[p + 1] = g; data[p + 2] = b; data[p + 3] = 255;
+        }
+        offCtx.putImageData(offImg, 0, 0);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offCanvas, 0, 0, w, h);
+
+        diffStepPill.textContent = `step = ${app.diff.stepCount}`;
+
+        if (app.diff.sub === 'impulse') {
+          // Compute empirical spatial mean & covariance of heat distribution
+          let mass = 0, mx = 0, my = 0;
+          for (let j = 0; j < N; j++) {
+            for (let i = 0; i < N; i++) {
+              const v = u[j * N + i];
+              mass += v; mx += v * i; my += v * j;
+            }
+          }
+          let empRatio = 1.0, vxx = 1, vyy = 1, vxy = 0;
+          if (mass > 1e-6) {
+            mx /= mass; my /= mass;
+            vxx = 0; vyy = 0; vxy = 0;
+            for (let j = 0; j < N; j++) {
+              for (let i = 0; i < N; i++) {
+                const v = u[j * N + i];
+                const dx = i - mx, dy = j - my;
+                vxx += v * dx * dx;
+                vyy += v * dy * dy;
+                vxy += v * dx * dy;
+              }
+            }
+            vxx /= mass; vyy /= mass; vxy /= mass;
+            const tr = vxx + vyy;
+            const disc = Math.hypot(vxx - vyy, 2 * vxy);
+            const l1 = Math.max(1e-6, 0.5 * (tr + disc));
+            const l2 = Math.max(1e-6, 0.5 * (tr - disc));
+            empRatio = Math.sqrt(l1 / l2);
+
+            // Draw empirical 2-sigma ellipse in emerald
+            const angEmp = 0.5 * Math.atan2(2 * vxy, vxx - vyy);
+            ctx.save();
+            ctx.translate((mx / N) * w, (my / N) * h);
+            ctx.rotate(angEmp);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 2 * Math.sqrt(l1) * (w / N), 2 * Math.sqrt(l2) * (h / N), 0, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          // Draw theoretical Diffusion Tensor D indicator at corner/center
+          const T = getDiffTensor();
+          const cx = w * 0.5, cy = h * 0.5;
+          const rScale = Math.min(w, h) * 0.14;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-T.th);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rScale * Math.sqrt(T.dPar), rScale * Math.sqrt(T.dPerp), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          // Update Telemetry
+          const spec = spectralMetrics([T.dPar, T.dPerp]);
+          const theoRatio = Math.sqrt(app.diff.ratio);
+          diffModePill.textContent = '∂u/∂t = ∇·(D∇u)';
+          dm1Label.textContent = '扩散张量 FA';
+          dm1Val.textContent = spec.fa.toFixed(3);
+          dm1Sub.textContent = `理论轴比 √(d∥/d⊥) = ${theoRatio.toFixed(2)}`;
+          dm2Label.textContent = '实测热羽轴比';
+          dm2Val.textContent = `${empRatio.toFixed(2)}×`;
+          dm2Sub.textContent = '绿虚线为实测 2σ 协方差椭圆';
+          dm3Label.textContent = '主轴扩散率 d∥';
+          dm3Val.textContent = T.dPar.toFixed(2);
+          dm3Sub.textContent = `垂直扩散率 d⊥ = ${T.dPerp.toFixed(3)}`;
+          dm4Label.textContent = '张量有效秩 PR';
+          dm4Val.textContent = spec.pr.toFixed(2);
+          dm4Sub.textContent = '各向同性圆形时 PR = 2.00';
+
+          regimeBadge.className = 'regime-badge';
+          if (app.diff.ratio <= 1.2) {
+            regimeBadge.classList.add('green');
+            regimeText.textContent = '各向同性热传导 (D = I，标准圆形扩散)';
+            diffInsight.innerHTML =
+              `<strong>各向同性扩散：</strong>所有方向导热率相等，点脉冲扩展为完美同心圆（实测轴比 <strong>${empRatio.toFixed(2)}×</strong>）。`;
+          } else {
+            regimeBadge.classList.add('warn');
+            regimeText.textContent = `各向异性张量扩散 (d∥/d⊥ = ${app.diff.ratio.toFixed(1)}, θ = ${app.diff.angleDeg}°)`;
+            diffInsight.innerHTML =
+              `<strong>定向扩散热核 Σ(t) = 2tD：</strong>热量沿主轴 θ = ${app.diff.angleDeg}° 高速传递，垂直方向受阻；绿色虚线实测轴比正逼近理论值 <strong>${theoRatio.toFixed(2)}×</strong>。`;
+          }
+        } else {
+          // Denoise telemetry: compute flat-region noise std & edge gradient sharpness
+          const clean = app.diff.cleanMask;
+          let flatSum = 0, flatSq = 0, flatN = 0;
+          let edgeGradSum = 0, edgeN = 0;
+          for (let j = 2; j < N - 2; j++) {
+            for (let i = 2; i < N - 2; i++) {
+              const idx = j * N + i;
+              const cGrad = Math.hypot(clean[idx + 1] - clean[idx - 1], clean[idx + N] - clean[idx - N]);
+              const uGrad = Math.hypot(u[idx + 1] - u[idx - 1], u[idx + N] - u[idx - N]) * 0.5;
+              if (cGrad > 0.3) {
+                edgeGradSum += uGrad;
+                edgeN++;
+              } else if (clean[idx] < 0.2) {
+                const err = u[idx] - clean[idx];
+                flatSum += err; flatSq += err * err; flatN++;
+              }
+            }
+          }
+          const noiseStd = Math.sqrt(Math.max(0, flatSq / Math.max(1, flatN) - Math.pow(flatSum / Math.max(1, flatN), 2)));
+          const edgeSharp = edgeGradSum / Math.max(1, edgeN);
+          const isAniso = app.diff.denoiseType === 'aniso';
+
+          diffModePill.textContent = isAniso ? 'Perona-Malik 保边' : '各向同性 ∂u/∂t = Δu';
+          dm1Label.textContent = '边缘锐利度 |∇u|';
+          dm1Val.textContent = edgeSharp.toFixed(3);
+          dm1Sub.textContent = isAniso ? '高梯度处阻断扩散' : '边缘正在被均匀糊掉';
+          dm2Label.textContent = '平坦区噪声 σ';
+          dm2Val.textContent = noiseStd.toFixed(3);
+          dm2Sub.textContent = '初始噪声 σ ≈ 0.115';
+          dm3Label.textContent = '信锐比 (边缘/噪声)';
+          dm3Val.textContent = (edgeSharp / Math.max(0.005, noiseStd)).toFixed(1);
+          dm3Sub.textContent = '越高表示去噪且保边越佳';
+          dm4Label.textContent = '当前扩散策略';
+          dm4Val.textContent = isAniso ? '各向异性' : '各向同性';
+          dm4Sub.textContent = isAniso ? `阈值 K = ${app.diff.pmK.toFixed(2)}` : '全向均匀模糊';
+
+          regimeBadge.className = 'regime-badge';
+          if (isAniso) {
+            regimeBadge.classList.add('green');
+            regimeText.textContent = 'Perona-Malik 各向异性保边去噪 (低噪 + 锐边)';
+            diffInsight.innerHTML =
+              `<strong>各向异性的正面力量：</strong>平坦区梯度小→各向同性抹平噪声（σ 降至 <strong>${noiseStd.toFixed(3)}</strong>）；遇到高梯度边缘→扩散系数 c(|∇u|) 趋零，牢牢锁住锐利边缘（<strong>${edgeSharp.toFixed(3)}</strong>）！`;
+          } else {
+            regimeBadge.classList.add('danger');
+            regimeText.textContent = '各向同性模糊去噪 (噪声与边缘一起糊掉)';
+            diffInsight.innerHTML =
+              `<strong>各向同性去噪的代价：</strong>全向均匀平滑虽然压低了噪声，但无法区分“噪声”与“真实结构边缘”，边缘锐利度已跌至 <strong>${edgeSharp.toFixed(3)}</strong>。`;
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // TAB 3: REPRESENTATION CONE EFFECT (3D SPHERE)
+      // ============================================================
+      const repBetaEl = document.getElementById('repBeta');
+      const repBetaVal = document.getElementById('repBetaVal');
+      const repEpsEl = document.getElementById('repEps');
+      const repEpsVal = document.getElementById('repEpsVal');
+      const repWhitenBtn = document.getElementById('repWhitenBtn');
+      const repResampleBtn = document.getElementById('repResampleBtn');
+      const repStatePill = document.getElementById('repStatePill');
+      const repCosPill = document.getElementById('repCosPill');
+      const repCosCell = document.getElementById('repCosCell');
+      const repCosVal = document.getElementById('repCosVal');
+      const repPrVal = document.getElementById('repPrVal');
+      const repCondSub = document.getElementById('repCondSub');
+      const repFaVal = document.getElementById('repFaVal');
+      const repNormVal = document.getElementById('repNormVal');
+      const repInsight = document.getElementById('repInsight');
+      const barL1 = document.getElementById('barL1'), txtL1 = document.getElementById('txtL1');
+      const barL2 = document.getElementById('barL2'), txtL2 = document.getElementById('txtL2');
+      const barL3 = document.getElementById('barL3'), txtL3 = document.getElementById('txtL3');
+
+      function initRepBase() {
+        const rand = mulberry32(app.rep.seed);
+        const pts = [];
+        for (let i = 0; i < 200; i++) {
+          const g = () => {
+            const u1 = Math.max(1e-7, rand()), u2 = rand();
+            return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+          };
+          pts.push([g(), g(), g()]);
+        }
+        app.rep.baseZ = pts;
+      }
+
+      // 3x3 Symmetric Jacobi Eigendecomposition (exact & fast)
+      function jacobiEig3(A) {
+        const M = A.map((r) => [...r]);
+        const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        for (let iter = 0; iter < 30; iter++) {
+          let p = 0, q = 1, maxOff = Math.abs(M[0][1]);
+          if (Math.abs(M[0][2]) > maxOff) { p = 0; q = 2; maxOff = Math.abs(M[0][2]); }
+          if (Math.abs(M[1][2]) > maxOff) { p = 1; q = 2; maxOff = Math.abs(M[1][2]); }
+          if (maxOff < 1e-11) break;
+          const tau = (M[q][q] - M[p][p]) / (2 * M[p][q]);
+          const t = tau >= 0 ? 1 / (tau + Math.hypot(1, tau)) : -1 / (-tau + Math.hypot(1, tau));
+          const c = 1 / Math.hypot(1, t), s = t * c;
+          const appVal = M[p][p], aqqVal = M[q][q], apqVal = M[p][q];
+          M[p][p] = appVal - t * apqVal;
+          M[q][q] = aqqVal + t * apqVal;
+          M[p][q] = M[q][p] = 0;
+          for (let r = 0; r < 3; r++) {
+            if (r !== p && r !== q) {
+              const arp = M[r][p], arq = M[r][q];
+              M[r][p] = M[p][r] = c * arp - s * arq;
+              M[r][q] = M[q][r] = s * arp + c * arq;
+            }
+            const vrp = V[r][p], vrq = V[r][q];
+            V[r][p] = c * vrp - s * vrq;
+            V[r][q] = s * vrp + c * vrq;
+          }
+        }
+        const vals = [M[0][0], M[1][1], M[2][2]];
+        const order = [0, 1, 2].sort((a, b) => vals[b] - vals[a]);
+        return {
+          vals: order.map((i) => Math.max(1e-10, vals[i])),
+          vecs: order.map((i) => [V[0][i], V[1][i], V[2][i]])
+        };
+      }
+
+      function computeRepPoints() {
+        const beta = app.rep.beta;
+        const eps = app.rep.eps;
+        const w = app.rep.w;
+        const muDir = [0.57735, 0.57735, 0.57735];
+
+        // 1. Raw normalized embeddings on S^2
+        const raw = app.rep.baseZ.map(([x, y, z]) => {
+          const vx = x + beta * muDir[0];
+          const vy = y + beta * muDir[1];
+          const vz = z + beta * muDir[2];
+          const n = Math.max(1e-9, Math.hypot(vx, vy, vz));
+          return [vx / n, vy / n, vz / n];
+        });
+
+        // 2. Centered + ZCA regularized whitened embeddings
+        const nPts = raw.length;
+        const mean = [0, 0, 0];
+        for (const p of raw) { mean[0] += p[0]; mean[1] += p[1]; mean[2] += p[2]; }
+        mean[0] /= nPts; mean[1] /= nPts; mean[2] /= nPts;
+
+        const cov = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (const p of raw) {
+          const d = [p[0] - mean[0], p[1] - mean[1], p[2] - mean[2]];
+          for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cov[i][j] += d[i] * d[j];
+        }
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cov[i][j] /= nPts;
+
+        const eigRaw = jacobiEig3(cov);
+        // W = sum_k (lambda_k + eps)^(-1/2) u_k u_k^T
+        const white = raw.map((p) => {
+          const d = [p[0] - mean[0], p[1] - mean[1], p[2] - mean[2]];
+          const out = [0, 0, 0];
+          for (let k = 0; k < 3; k++) {
+            const u = eigRaw.vecs[k];
+            const coeff = (u[0] * d[0] + u[1] * d[1] + u[2] * d[2]) / Math.sqrt(eigRaw.vals[k] + eps);
+            out[0] += coeff * u[0];
+            out[1] += coeff * u[1];
+            out[2] += coeff * u[2];
+          }
+          const norm = Math.max(1e-9, Math.hypot(out[0], out[1], out[2]));
+          return [out[0] / norm, out[1] / norm, out[2] / norm];
+        });
+
+        // 3. Interpolate on sphere by w in [0, 1]
+        const cur = raw.map((p, i) => {
+          if (w <= 1e-4) return p;
+          if (w >= 1 - 1e-4) return white[i];
+          const q = white[i];
+          const x = (1 - w) * p[0] + w * q[0];
+          const y = (1 - w) * p[1] + w * q[1];
+          const z = (1 - w) * p[2] + w * q[2];
+          const norm = Math.max(1e-9, Math.hypot(x, y, z));
+          return [x / norm, y / norm, z / norm];
+        });
+
+        // Compute second-moment matrix E[h h^T] (standard representation isotropy spectrum)
+        const sec = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        const curMean = [0, 0, 0];
+        for (const p of cur) {
+          curMean[0] += p[0]; curMean[1] += p[1]; curMean[2] += p[2];
+          for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sec[i][j] += p[i] * p[j];
+        }
+        curMean[0] /= nPts; curMean[1] /= nPts; curMean[2] /= nPts;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sec[i][j] /= nPts;
+
+        const eigCur = jacobiEig3(sec);
+        const meanNorm = Math.hypot(curMean[0], curMean[1], curMean[2]);
+
+        // Pairwise cosine similarities (exact on all pairs or large deterministic sample)
+        const bins = 24;
+        const hist = new Array(bins).fill(0);
+        let cosSum = 0, cosCount = 0;
+        for (let i = 0; i < nPts; i += 2) {
+          const a = cur[i];
+          for (let j = i + 1; j < nPts; j += 2) {
+            const b = cur[j];
+            const c = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+            cosSum += c;
+            cosCount++;
+            const bi = Math.min(bins - 1, Math.floor(((c + 1) / 2) * bins));
+            hist[bi]++;
+          }
+        }
+        const avgCos = cosSum / Math.max(1, cosCount);
+        return { cur, curMean, meanNorm, eigCur, avgCos, hist };
+      }
+
+      function project3D(p, yaw, pitch, cx, cy, R) {
+        const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = cyaw * p[0] + syaw * p[2];
+        const z1 = -syaw * p[0] + cyaw * p[2];
+        const y2 = cp * p[1] - sp * z1;
+        const z2 = sp * p[1] + cp * z1;
+        return { x: cx + x1 * R, y: cy - y2 * R, z: z2 };
+      }
+
+      function renderRep() {
+        const s = setupHiDPI(canvasRep);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const cx = w / 2, cy = h / 2;
+        const R = Math.min(w, h) * 0.39;
+        const { yaw, pitch } = app.rep;
+
+        const data = computeRepPoints();
+
+        // Sphere glow backdrop
+        const bgGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R * 1.15);
+        bgGrad.addColorStop(0, 'rgba(30, 41, 59, 0.55)');
+        bgGrad.addColorStop(1, 'rgba(9, 14, 24, 0.1)');
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+        // Wireframe latitude & longitude circles
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.22)';
+        ctx.lineWidth = 1;
+        for (let lat = -60; lat <= 60; lat += 30) {
+          const phi = (lat * Math.PI) / 180;
+          const rLat = Math.cos(phi), yLat = Math.sin(phi);
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const th = (2 * Math.PI * i) / 60;
+            const pr = project3D([rLat * Math.cos(th), yLat, rLat * Math.sin(th)], yaw, pitch, cx, cy, R);
+            if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.stroke();
+        }
+        for (let lon = 0; lon < 180; lon += 45) {
+          const th = (lon * Math.PI) / 180;
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const phi = (2 * Math.PI * i) / 60;
+            const pr = project3D([Math.cos(phi) * Math.cos(th), Math.sin(phi), Math.cos(phi) * Math.sin(th)], yaw, pitch, cx, cy, R);
+            if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.stroke();
+        }
+
+        // Outer sphere silhouette
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Draw 3D coordinate axes
+        const axes = [
+          { v: [1.18, 0, 0], label: 'e₁', col: 'rgba(148,163,184,0.45)' },
+          { v: [0, 1.18, 0], label: 'e₂', col: 'rgba(148,163,184,0.45)' },
+          { v: [0, 0, 1.18], label: 'e₃', col: 'rgba(148,163,184,0.45)' }
+        ];
+        axes.forEach((ax) => {
+          const p = project3D(ax.v, yaw, pitch, cx, cy, R);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.x, p.y);
+          ctx.strokeStyle = ax.col; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = '#64748b'; ctx.font = '11px ui-monospace, monospace';
+          ctx.fillText(ax.label, p.x + 4, p.y);
+        });
+
+        // Sort points back-to-front by z depth
+        const projPts = data.cur.map((p) => project3D(p, yaw, pitch, cx, cy, R));
+        projPts.sort((a, b) => a.z - b.z);
+
+        const isWhitened = app.rep.w > 0.5;
+        for (const pt of projPts) {
+          const depthAlpha = 0.25 + 0.75 * ((pt.z + 1) * 0.5);
+          const rad = 2.2 + 1.8 * ((pt.z + 1) * 0.5);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+          ctx.fillStyle = isWhitened
+            ? `rgba(52, 211, 153, ${depthAlpha.toFixed(2)})`
+            : `rgba(167, 139, 250, ${depthAlpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Mean vector arrow (cone axis)
+        if (data.meanNorm > 0.06) {
+          const mp = project3D(data.curMean, yaw, pitch, cx, cy, R);
+          drawArrow(ctx, cx, cy, mp.x, mp.y, '#fb7185', 2.8, 9);
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '700 12px ui-monospace, monospace';
+          ctx.fillText('μ', mp.x + 8, mp.y - 6);
+        }
+
+        ctx.restore();
+
+        // Update Representation Telemetry
+        const vals = data.eigCur.vals;
+        const spec = spectralMetrics(vals);
+        repStatePill.textContent = app.rep.w > 0.95 ? '已白化恢复' : (app.rep.w > 0.05 ? '白化变换中…' : '原始嵌入');
+        repCosPill.textContent = `E[cos] = ${data.avgCos >= 0 ? '+' : ''}${data.avgCos.toFixed(2)}`;
+        repCosVal.textContent = `${data.avgCos >= 0 ? '+' : ''}${data.avgCos.toFixed(3)}`;
+        repPrVal.textContent = `${spec.pr.toFixed(2)} / 3`;
+        repCondSub.textContent = `条件数 κ = ${spec.kappa > 999 ? '>999' : spec.kappa.toFixed(1)}`;
+        repFaVal.textContent = spec.fa.toFixed(3);
+        repNormVal.textContent = data.meanNorm.toFixed(3);
+        repCosCell.classList.toggle('danger', data.avgCos > 0.45);
+
+        const sumL = vals[0] + vals[1] + vals[2];
+        const p1 = (vals[0] / sumL) * 100, p2 = (vals[1] / sumL) * 100, p3 = (vals[2] / sumL) * 100;
+        barL1.style.width = `${p1.toFixed(1)}%`; txtL1.textContent = vals[0].toFixed(2);
+        barL2.style.width = `${p2.toFixed(1)}%`; txtL2.textContent = vals[1].toFixed(2);
+        barL3.style.width = `${p3.toFixed(1)}%`; txtL3.textContent = vals[2].toFixed(2);
+
+        regimeBadge.className = 'regime-badge';
+        if (data.avgCos > 0.45) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `严重圆锥坍缩 · 强各向异性 (E[cos] = +${data.avgCos.toFixed(2)})`;
+          repInsight.innerHTML =
+            `<strong>大模型经典“圆锥效应”：</strong>主特征值 λ₁ 独占 <strong>${p1.toFixed(0)}%</strong> 能量，有效秩跌至 <strong>${spec.pr.toFixed(2)}/3</strong>，无关向量的余弦相似度虚高至 <strong>+${data.avgCos.toFixed(2)}</strong>。`;
+        } else if (data.avgCos > 0.12) {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `中度表征各向异性 (FA = ${spec.fa.toFixed(2)})`;
+          repInsight.innerHTML =
+            `表征已开始偏向主方向 μ，有效秩缩水至 <strong>${spec.pr.toFixed(2)}/3</strong>。可点击「一键中心化白化」对比恢复效果。`;
+        } else {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `各向同性均匀分布 (E[cos] ≈ 0, PR = ${spec.pr.toFixed(2)}/3)`;
+          repInsight.innerHTML =
+            `<strong>完美各向同性球面：</strong>三个主轴特征值几乎相等（λ₁≈λ₂≈λ₃≈0.33），成对余弦相似度以 <strong>0</strong> 为中心对称分布，表征空间利用率达到最大！`;
+        }
+
+        repWhitenBtn.classList.toggle('active', app.rep.whitenedTarget === 1);
+        repWhitenBtn.textContent = app.rep.whitenedTarget === 1
+          ? '↺ 还原原始圆锥分布'
+          : '✦ 一键中心化白化';
+
+        renderRepHist(data.hist, data.avgCos);
+      }
+
+      function renderRepHist(hist, avgCos) {
+        const s = setupHiDPI(repHistChart);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const padL = 16, padR = 16, padT = 20, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxH = Math.max(1, ...hist);
+        const bw = pw / hist.length;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('成对余弦相似度分布 cos(hᵢ, hⱼ)', padL, 12);
+
+        const isWhitened = app.rep.w > 0.5;
+        hist.forEach((cnt, idx) => {
+          const bh = (cnt / maxH) * ph;
+          ctx.fillStyle = isWhitened ? 'rgba(52, 211, 153, 0.55)' : 'rgba(167, 139, 250, 0.58)';
+          ctx.fillRect(padL + idx * bw + 1, padT + ph - bh, Math.max(1, bw - 2), bh);
+        });
+
+        // Zero reference line
+        const xZero = padL + 0.5 * pw;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xZero, padT); ctx.lineTo(xZero, padT + ph); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Mean cosine marker
+        const xAvg = padL + ((avgCos + 1) / 2) * pw;
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(xAvg, padT - 2); ctx.lineTo(xAvg, padT + ph); ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('-1', padL, padT + ph + 4);
+        ctx.fillText('0', xZero, padT + ph + 4);
+        ctx.fillText('+1', padL + pw, padT + ph + 4);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // MODE SWITCHING & MAIN LOOP
+      // ============================================================
+      function setMode(mode) {
+        app.mode = mode;
+        modeTabs.forEach((t) => t.classList.toggle('active', t.dataset.mode === mode));
+        ['opt', 'diff', 'rep'].forEach((k) => {
+          stages[k].classList.toggle('hidden', k !== mode);
+          legends[k].classList.toggle('hidden', k !== mode);
+          sides[k].classList.toggle('hidden', k !== mode);
+        });
+        optLayersEl.classList.toggle('hidden', mode !== 'opt');
+
+        if (mode === 'opt') {
+          formulaPill.innerHTML = '<strong>f(x) = ½ xᵀHx</strong> &nbsp;·&nbsp; 各向同性 κ = 1 一步直达，各向异性 κ ≫ 1 锯齿震荡';
+        } else if (mode === 'diff') {
+          formulaPill.innerHTML = '<strong>∂u/∂t = ∇·(D∇u)</strong> &nbsp;·&nbsp; 热核协方差 Σ(t) = 2tD &nbsp;·&nbsp; 保边扩散 c(|∇u|)';
+        } else {
+          formulaPill.innerHTML = '<strong>A_cos = E[cos(hᵢ, hⱼ)]</strong> &nbsp;·&nbsp; 白化 (Σ+εI)⁻¹/² 消除圆锥坍缩';
+        }
+        requestAnimationFrame(renderCurrent);
+      }
+
+      function renderCurrent() {
+        if (app.mode === 'opt') renderOpt();
+        else if (app.mode === 'diff') renderDiff();
+        else renderRep();
+      }
+
+      modeTabs.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+      // Animation loop for continuous PDE diffusion + representation whitening
+      function mainTick(now) {
+        if (app.mode === 'diff' && app.diff.playing) {
+          const stepsPerFrame = app.diff.sub === 'impulse' ? 2 : 1;
+          for (let i = 0; i < stepsPerFrame; i++) stepDiffPDE();
+          renderDiff();
+        }
+        if (app.rep.animating) {
+          const u = Math.min(1, (now - app.rep.animStart) / 650);
+          const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          app.rep.w = app.rep.animFrom + (app.rep.animTo - app.rep.animFrom) * eased;
+          if (app.mode === 'rep') renderRep();
+          if (u >= 1) {
+            app.rep.w = app.rep.animTo;
+            app.rep.animating = false;
+            if (app.mode === 'rep') renderRep();
+          }
+        }
+        requestAnimationFrame(mainTick);
+      }
+
+      // ============================================================
+      // CONTROLS & POINTER INTERACTIONS
+      // ============================================================
+      // Tab 1 controls
+      optKappaEl.addEventListener('input', () => {
+        app.opt.kappa = parseFloat(optKappaEl.value);
+        optKappaVal.textContent = app.opt.kappa.toFixed(1);
+        renderOpt();
+      });
+      optThetaEl.addEventListener('input', () => {
+        app.opt.thetaDeg = parseInt(optThetaEl.value, 10);
+        optThetaVal.textContent = `${app.opt.thetaDeg}°`;
+        renderOpt();
+      });
+      optLrEl.addEventListener('input', () => {
+        app.opt.lrRatio = parseFloat(optLrEl.value);
+        optLrVal.textContent = `${app.opt.lrRatio.toFixed(2)}×`;
+        renderOpt();
+      });
+
+      document.querySelectorAll('#optLayers .chip-toggle').forEach((chip) => {
+        const key = chip.dataset.opt;
+        const cb = chip.querySelector('input');
+        cb.addEventListener('change', () => {
+          app.opt.show[key] = cb.checked;
+          chip.classList.toggle('active', cb.checked);
+          renderOpt();
+        });
+      });
+
+      function setOptParams(kappa, thetaDeg, x0) {
+        app.opt.kappa = kappa;
+        app.opt.thetaDeg = thetaDeg;
+        if (x0) app.opt.x0 = [...x0];
+        optKappaEl.value = kappa; optKappaVal.textContent = kappa.toFixed(1);
+        optThetaEl.value = thetaDeg; optThetaVal.textContent = `${thetaDeg}°`;
+        renderOpt();
+      }
+
+      document.querySelectorAll('[data-opt-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.optPreset;
+          if (k === 'iso') setOptParams(1.0, 0, [2.1, 1.45]);
+          else if (k === 'axis') setOptParams(16.0, 0, [1.8, 2.3]);
+          else if (k === 'rot45') setOptParams(18.0, 45, [2.2, 1.1]);
+          else setOptParams(36.0, 32, [2.1, 1.5]);
+        });
+      });
+
+      // Drag x0 on canvasOpt
+      canvasOpt.addEventListener('pointerdown', (e) => {
+        const r = canvasOpt.getBoundingClientRect();
+        const scale = Math.min(r.width, r.height) / (2 * OPT_WORLD);
+        app.opt.dragging = true;
+        canvasOpt.setPointerCapture(e.pointerId);
+        const wx = (e.clientX - r.left - r.width / 2) / scale;
+        const wy = (r.height / 2 - (e.clientY - r.top)) / scale;
+        app.opt.x0 = [Math.max(-3.2, Math.min(3.2, wx)), Math.max(-3.2, Math.min(3.2, wy))];
+        renderOpt();
+      });
+      canvasOpt.addEventListener('pointermove', (e) => {
+        const r = canvasOpt.getBoundingClientRect();
+        const scale = Math.min(r.width, r.height) / (2 * OPT_WORLD);
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        if (app.opt.dragging) {
+          const wx = (mx - r.width / 2) / scale;
+          const wy = (r.height / 2 - my) / scale;
+          app.opt.x0 = [Math.max(-3.2, Math.min(3.2, wx)), Math.max(-3.2, Math.min(3.2, wy))];
+          renderOpt();
+          return;
+        }
+        const px = r.width / 2 + app.opt.x0[0] * scale;
+        const py = r.height / 2 - app.opt.x0[1] * scale;
+        const near = Math.hypot(mx - px, my - py) < 18;
+        if (near !== app.opt.hover) {
+          app.opt.hover = near;
+          canvasOpt.style.cursor = near ? 'grab' : 'crosshair';
+          renderOpt();
+        }
+      });
+      const endOptDrag = (e) => {
+        if (!app.opt.dragging) return;
+        app.opt.dragging = false;
+        try { canvasOpt.releasePointerCapture(e.pointerId); } catch (_) {}
+        renderOpt();
+      };
+      canvasOpt.addEventListener('pointerup', endOptDrag);
+      canvasOpt.addEventListener('pointercancel', endOptDrag);
+
+      // Tab 2 controls
+      function setDiffSub(sub) {
+        app.diff.sub = sub;
+        diffSubImpulse.classList.toggle('active', sub === 'impulse');
+        diffSubDenoise.classList.toggle('active', sub === 'denoise');
+        diffImpulseCtrl.classList.toggle('hidden', sub !== 'impulse');
+        diffDenoiseCtrl.classList.toggle('hidden', sub !== 'denoise');
+        diffHint.innerHTML = sub === 'impulse'
+          ? '点击画布任意处投放热脉冲；青色椭圆为理论扩散核 <strong>Σ(t) = 2tD</strong>'
+          : '切换「各向同性」与「Perona-Malik 保边」对比去噪同时保持锐利边缘的效果';
+        initDiffField();
+        renderDiff();
+      }
+      diffSubImpulse.addEventListener('click', () => setDiffSub('impulse'));
+      diffSubDenoise.addEventListener('click', () => setDiffSub('denoise'));
+
+      diffRatioEl.addEventListener('input', () => {
+        app.diff.ratio = parseFloat(diffRatioEl.value);
+        diffRatioVal.textContent = app.diff.ratio.toFixed(1);
+        renderDiff();
+      });
+      diffAngleEl.addEventListener('input', () => {
+        app.diff.angleDeg = parseInt(diffAngleEl.value, 10);
+        diffAngleVal.textContent = `${app.diff.angleDeg}°`;
+        renderDiff();
+      });
+      document.querySelectorAll('[data-diff-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.diffPreset;
+          if (k === 'iso') { app.diff.ratio = 1.0; app.diff.angleDeg = 0; }
+          else if (k === 'horiz') { app.diff.ratio = 16.0; app.diff.angleDeg = 0; }
+          else { app.diff.ratio = 20.0; app.diff.angleDeg = 45; }
+          diffRatioEl.value = app.diff.ratio; diffRatioVal.textContent = app.diff.ratio.toFixed(1);
+          diffAngleEl.value = app.diff.angleDeg; diffAngleVal.textContent = `${app.diff.angleDeg}°`;
+          initDiffField();
+          renderDiff();
+        });
+      });
+
+      denoiseIsoBtn.addEventListener('click', () => {
+        app.diff.denoiseType = 'iso';
+        denoiseIsoBtn.classList.add('active');
+        denoiseAnisoBtn.classList.remove('active');
+        initDiffField();
+        renderDiff();
+      });
+      denoiseAnisoBtn.addEventListener('click', () => {
+        app.diff.denoiseType = 'aniso';
+        denoiseAnisoBtn.classList.add('active');
+        denoiseIsoBtn.classList.remove('active');
+        initDiffField();
+        renderDiff();
+      });
+      pmKappaEl.addEventListener('input', () => {
+        app.diff.pmK = parseFloat(pmKappaEl.value);
+        pmKappaVal.textContent = app.diff.pmK.toFixed(2);
+      });
+      diffPlayBtn.addEventListener('click', () => {
+        app.diff.playing = !app.diff.playing;
+        diffPlayBtn.textContent = app.diff.playing ? '⏸ 暂停模拟' : '▶ 继续扩散';
+      });
+      diffResetBtn.addEventListener('click', () => {
+        initDiffField();
+        renderDiff();
+      });
+
+      canvasDiff.addEventListener('pointerdown', (e) => {
+        if (app.diff.sub !== 'impulse') return;
+        app.diff.painting = true;
+        const r = canvasDiff.getBoundingClientRect();
+        const gx = ((e.clientX - r.left) / r.width) * app.diff.N;
+        const gy = ((e.clientY - r.top) / r.height) * app.diff.N;
+        dropHeatPulse(gx, gy, 0.9, 2.0);
+        renderDiff();
+      });
+      canvasDiff.addEventListener('pointermove', (e) => {
+        if (!app.diff.painting || app.diff.sub !== 'impulse') return;
+        const r = canvasDiff.getBoundingClientRect();
+        const gx = ((e.clientX - r.left) / r.width) * app.diff.N;
+        const gy = ((e.clientY - r.top) / r.height) * app.diff.N;
+        dropHeatPulse(gx, gy, 0.45, 1.8);
+      });
+      window.addEventListener('pointerup', () => { app.diff.painting = false; });
+
+      // Tab 3 controls
+      function animateRepWhiten(target) {
+        app.rep.whitenedTarget = target;
+        app.rep.animFrom = app.rep.w;
+        app.rep.animTo = target;
+        app.rep.animStart = performance.now();
+        app.rep.animating = true;
+      }
+
+      repBetaEl.addEventListener('input', () => {
+        app.rep.beta = parseFloat(repBetaEl.value);
+        repBetaVal.textContent = app.rep.beta.toFixed(2);
+        app.rep.whitenedTarget = 0; app.rep.w = 0; app.rep.animating = false;
+        renderRep();
+      });
+      repEpsEl.addEventListener('input', () => {
+        app.rep.eps = parseFloat(repEpsEl.value);
+        repEpsVal.textContent = app.rep.eps.toFixed(3);
+        renderRep();
+      });
+      repWhitenBtn.addEventListener('click', () => {
+        animateRepWhiten(app.rep.whitenedTarget === 1 ? 0 : 1);
+      });
+      repResampleBtn.addEventListener('click', () => {
+        app.rep.seed = (app.rep.seed * 1664525 + 1013904223) >>> 0;
+        initRepBase();
+        renderRep();
+      });
+      document.querySelectorAll('[data-rep-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.repPreset;
+          app.rep.beta = k === 'iso' ? 0 : (k === 'mild' ? 2.2 : 7.5);
+          repBetaEl.value = app.rep.beta;
+          repBetaVal.textContent = app.rep.beta.toFixed(2);
+          app.rep.whitenedTarget = 0; app.rep.w = 0; app.rep.animating = false;
+          renderRep();
+        });
+      });
+
+      // 3D Sphere rotation drag
+      canvasRep.addEventListener('pointerdown', (e) => {
+        app.rep.dragging = true;
+        app.rep.lastPtr = [e.clientX, e.clientY];
+        canvasRep.setPointerCapture(e.pointerId);
+        canvasRep.style.cursor = 'grabbing';
+      });
+      canvasRep.addEventListener('pointermove', (e) => {
+        if (!app.rep.dragging) return;
+        const dx = e.clientX - app.rep.lastPtr[0];
+        const dy = e.clientY - app.rep.lastPtr[1];
+        app.rep.lastPtr = [e.clientX, e.clientY];
+        app.rep.yaw += dx * 0.008;
+        app.rep.pitch = Math.max(-1.4, Math.min(1.4, app.rep.pitch + dy * 0.008));
+        renderRep();
+      });
+      const endRepDrag = (e) => {
+        if (!app.rep.dragging) return;
+        app.rep.dragging = false;
+        try { canvasRep.releasePointerCapture(e.pointerId); } catch (_) {}
+        canvasRep.style.cursor = 'grab';
+      };
+      canvasRep.addEventListener('pointerup', endRepDrag);
+      canvasRep.addEventListener('pointercancel', endRepDrag);
+      canvasRep.style.cursor = 'grab';
+
+      // Guided Experiment Buttons
+      document.getElementById('expDiagFail').addEventListener('click', () => {
+        setMode('opt');
+        setOptParams(20.0, 45, [2.25, 1.05]);
+      });
+
+      document.getElementById('expEdgeDenoise').addEventListener('click', () => {
+        setMode('diff');
+        app.diff.denoiseType = 'aniso';
+        denoiseAnisoBtn.classList.add('active');
+        denoiseIsoBtn.classList.remove('active');
+        app.diff.playing = true;
+        diffPlayBtn.textContent = '⏸ 暂停模拟';
+        setDiffSub('denoise');
+      });
+
+      document.getElementById('expConeWhiten').addEventListener('click', () => {
+        setMode('rep');
+        app.rep.beta = 7.5;
+        repBetaEl.value = '7.5';
+        repBetaVal.textContent = '7.50';
+        app.rep.w = 0; app.rep.whitenedTarget = 0; app.rep.animating = false;
+        renderRep();
+        setTimeout(() => animateRepWhiten(1), 450);
+      });
+
+      // ResizeObserver & GitHub Auto-Links
+      const ro = new ResizeObserver(() => renderCurrent());
+      ro.observe(canvasOpt.parentElement);
+      ro.observe(canvasDiff.parentElement);
+      ro.observe(canvasRep.parentElement);
+
+      (() => {
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          const user = m[1];
+          const segs = window.location.pathname.split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
+          const baseRepo = `https://github.com/${user}/${repo}`;
+          const rEl = document.getElementById('readmeLink');
+          const aEl = document.getElementById('atlasLink');
+          if (rEl) rEl.href = `${baseRepo}/blob/main/concepts/isotropy-vs-anisotropy/README.md`;
+          if (aEl) aEl.href = baseRepo;
+        }
+      })();
+
+      // Init
+      initDiffField();
+      initRepBase();
+      renderCurrent();
+      requestAnimationFrame(mainTick);
+    })();
+  </script>
+</body>
+</html>
