@@ -817,11 +817,7 @@
 
     <!-- Footer Colophon -->
     <footer class="colophon">
-      <div class="greek">❦ &nbsp; ΑΤΛΑΣ ΕΝΝΟΙΩΝ · ΣΤΟΙΧΕΙΑ &nbsp; ❦</div>
-      <p>
-        纯静态直出 · 所有概念正文、交互实验室与 <code>verify.py</code> 源码均托管于
-        <a id="repoFooterLink" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener">Zheng-Ao/concept-atlas</a>
-      </p>
+      <div class="greek"><a id="repoFooterLink" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener" style="border:none;color:inherit">❦ &nbsp; ΑΤΛΑΣ ΕΝΝΟΙΩΝ · ΣΤΟΙΧΕΙΑ &nbsp; ❦</a></div>
     </footer>
   </div>
 
@@ -934,8 +930,8 @@
           const segs = window.location.pathname.split('/').filter(Boolean);
           const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
           repoBase = `https://github.com/${m[1]}/${repo}`;
-          document.getElementById('repoFooterLink').href = repoBase;
-          document.getElementById('repoFooterLink').textContent = `${m[1]}/${repo}`;
+          const footerLink = document.getElementById('repoFooterLink');
+          if (footerLink) footerLink.href = repoBase;
         }
       })();
 
