@@ -1,0 +1,17 @@
+{
+  "github-mathjax-hard-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_markdown.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
