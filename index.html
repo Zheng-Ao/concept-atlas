@@ -101,32 +101,6 @@
       padding: 20px 24px 64px;
     }
 
-    /* Top Utility Nav */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-      font-size: 13.5px;
-    }
-
-    .topbar-left {
-      font-family: var(--font-display);
-      letter-spacing: 0.14em;
-      font-size: 12px;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .ghost-btn {
       font-family: var(--font-body);
       font-size: 13px;
@@ -151,34 +125,51 @@
 
     /* Minimal Classical Masthead */
     .masthead {
-      text-align: center;
-      padding: 6px 12px 22px;
-    }
-
-    .epigraph-greek {
-      font-family: var(--font-display);
-      font-size: clamp(10.5px, 1.2vw, 12.5px);
-      letter-spacing: 0.28em;
-      color: var(--accent);
-      margin-bottom: 8px;
-      text-transform: uppercase;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 48px 22px;
     }
 
     .masthead h1 {
       font-family: var(--font-display);
-      font-size: clamp(28px, 4.2vw, 42px);
-      font-weight: 600;
+      font-size: clamp(26px, 4.4vw, 44px);
+      font-weight: 700;
       letter-spacing: 0.18em;
       color: var(--ink);
-      line-height: 1.18;
-      margin-bottom: 8px;
+      line-height: 1.15;
+      text-align: center;
     }
 
-    .masthead-sub {
-      font-family: var(--font-serif);
-      font-size: clamp(14.5px, 1.6vw, 17px);
-      color: var(--ink-muted);
-      letter-spacing: 0.08em;
+    .theme-icon-btn {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-56%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent-strong);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .theme-icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .theme-icon-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
     }
 
     /* Renaissance Fresco Gallery Plate */
@@ -777,19 +768,10 @@
   </div>
 
   <div class="container">
-    <nav class="topbar">
-      <div class="topbar-left">Ἄτλας Ἐννοιῶν · Concept Atlas</div>
-      <div class="topbar-actions">
-        <button id="themeToggleBtn" class="ghost-btn" type="button">☾ 切换夜曜石主题</button>
-        <a id="repoTopLink" class="ghost-btn" href="https://github.com/Zheng-Ao/concept-atlas" target="_blank" rel="noopener">GitHub 源码仓库 ↗</a>
-      </div>
-    </nav>
-
     <!-- Minimal Classical Masthead -->
     <header class="masthead">
-      <div class="epigraph-greek">ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ</div>
       <h1>ΑΤΛΑΣ ΕΝΝΟΙΩΝ</h1>
-      <p class="masthead-sub">ΣΤΟΙΧΕΙΑ · 以概念为一等公民的个人知识图谱</p>
+      <button id="themeToggleBtn" class="theme-icon-btn" type="button" aria-label="切换主题" title="切换主题"></button>
     </header>
 
     <!-- Renaissance Fresco Plate: Raphael's School of Athens -->
@@ -952,7 +934,6 @@
           const segs = window.location.pathname.split('/').filter(Boolean);
           const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
           repoBase = `https://github.com/${m[1]}/${repo}`;
-          document.getElementById('repoTopLink').href = repoBase;
           document.getElementById('repoFooterLink').href = repoBase;
           document.getElementById('repoFooterLink').textContent = `${m[1]}/${repo}`;
         }
@@ -961,10 +942,16 @@
       // ---------- Theme Switching ----------
       const rootEl = document.documentElement;
       const themeBtn = document.getElementById('themeToggleBtn');
+      const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+      const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
 
       function applyTheme(theme) {
         rootEl.setAttribute('data-theme', theme);
-        themeBtn.textContent = theme === 'marble' ? '☾ 切换夜曜石主题' : '☀ 切换大理石主题';
+        const toDark = theme === 'marble';
+        themeBtn.innerHTML = toDark ? ICON_MOON : ICON_SUN;
+        const label = toDark ? '切换夜曜石主题' : '切换大理石主题';
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.setAttribute('title', label);
         try { localStorage.setItem('atlas-classical-theme', theme); } catch (_) {}
       }
 
