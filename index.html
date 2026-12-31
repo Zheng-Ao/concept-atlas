@@ -796,7 +796,7 @@
     <section class="fresco-section" aria-label="拉斐尔《雅典学院》典藏湿壁画">
       <div class="fresco-frame">
         <div class="fresco-canvas">
-          <img src="./assets/school-of-athens.jpg" alt="La Scuola di Atene — 拉斐尔《雅典学院》（1509–1511）" loading="eager" />
+          <img src="./assets/school-of-athens.jpg" alt="La Scuola di Atene — 拉斐尔《雅典学院》（1509–1511）" width="1400" height="914" loading="eager" fetchpriority="high" decoding="async" />
           <div id="frescoPins" class="fresco-pins"></div>
         </div>
       </div>
@@ -1381,6 +1381,13 @@
       // Init
       renderSages();
       renderGrid();
+
+      // Register Service Worker for persistent local caching of /assets/ media
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+      }
 
       // Support deep-linking directly into a classical folio via #read=<slug>
       window.addEventListener('load', () => {
