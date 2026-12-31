@@ -417,16 +417,14 @@
       background: var(--surface-hover);
     }
 
-    .folio-card.planned {
-      opacity: 0.72;
-      border-style: dashed;
-    }
-
     .folio-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
+    }
+
+    .folio-head-text {
+      min-width: 0;
     }
 
     .medallion {
@@ -446,37 +444,21 @@
       flex-shrink: 0;
     }
 
-    .status-tag {
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--tag-bg);
-      color: var(--ink-muted);
-    }
-
-    .status-tag.done {
-      background: var(--tag-done-bg);
-      border-color: transparent;
-      color: var(--tag-done-ink);
-      font-weight: 600;
-    }
-
     .folio-title {
       font-family: var(--font-body);
-      font-size: 20px;
+      font-size: 19.5px;
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .folio-en {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--accent);
-      margin-top: -6px;
+      line-height: 1.35;
+      margin-top: 2px;
     }
 
     .folio-desc {
@@ -856,7 +838,7 @@
     </div>
 
     <div class="filters" id="filterBar" role="tablist">
-      <button class="filter-btn active" data-filter="all" type="button">全部藏卷</button>
+      <button class="filter-btn active" data-filter="all" type="button">All</button>
       <button class="filter-btn" data-filter="prob" type="button">Α · 概率统计与多元分布</button>
       <button class="filter-btn" data-filter="linalg" type="button">Β · 线性代数与表征几何</button>
       <button class="filter-btn" data-filter="calc" type="button">Γ · 多元微积分与动力系统</button>
@@ -945,36 +927,6 @@
           categories: ['linalg'],
           domains: ['线性代数', '凸几何', '复杂性理论', '数论'],
           summary: '把张量指标摆上平面，用凸包半周长给信息共享“明码标价”，且在欧氏与 2-进双误差夹击下依然稳固。'
-        },
-        {
-          slug: 'precision-matrix',
-          symbol: 'Σ⁻¹',
-          title: '精度矩阵',
-          en: 'Precision Matrix',
-          status: 'planned',
-          categories: ['prob'],
-          domains: ['概率图模型', '多元分布'],
-          summary: '逆协方差矩阵，用零元素直接刻画高维随机变量之间的条件独立性结构。'
-        },
-        {
-          slug: 'mahalanobis-distance',
-          symbol: 'd_M',
-          title: '马氏距离',
-          en: 'Mahalanobis Distance',
-          status: 'planned',
-          categories: ['prob'],
-          domains: ['度量几何', '异常检测'],
-          summary: '扣除量纲尺度与线性相关性之后的“数据自适应欧氏距离”，等价于白化空间中的标准 L2 距离。'
-        },
-        {
-          slug: 'whitening',
-          symbol: 'Σ⁻½',
-          title: '白化（ZCA & PCA）',
-          en: 'Whitening Transformation',
-          status: 'planned',
-          categories: ['linalg'],
-          domains: ['表征几何', '信号处理'],
-          summary: '乘以 Σ⁻¹/² 将倾斜拉长的各向异性数据椭球压回各向同性标准球。'
         }
       ];
 
@@ -1028,37 +980,29 @@
       let activeFilter = 'all';
 
       function renderGrid() {
+        const published = CONCEPTS.filter((c) => c.status === 'done');
         const list = activeFilter === 'all'
-          ? CONCEPTS
-          : CONCEPTS.filter((c) => c.categories.includes(activeFilter));
+          ? published
+          : published.filter((c) => c.categories.includes(activeFilter));
 
         gridEl.innerHTML = list.map((c) => {
-          const isDone = c.status === 'done';
-          const statusHtml = isDone
-            ? '<span class="status-tag done">已完成</span>'
-            : '<span class="status-tag">待编纂</span>';
           const domainsHtml = c.domains.map((d) => `<span class="domain-chip">${d}</span>`).join('');
-          const footerRight = isDone
-            ? `
-              <div class="icon-actions">
-                <button class="icon-btn" type="button" data-read="${c.slug}" aria-label="阅览《${c.title}》" data-tip="阅览卷宗">${ICON_BOOK}</button>
-                <a class="icon-btn accent" href="./concepts/${c.slug}/" aria-label="进入《${c.title}》交互实验" data-tip="交互实验">${ICON_LAB}</a>
-              </div>
-            `
-            : `<span style="font-size:12px;color:var(--ink-muted);font-style:italic;white-space:nowrap">In Preparation</span>`;
-
           return `
-            <article class="folio-card ${isDone ? '' : 'planned'}">
+            <article class="folio-card">
               <div class="folio-top">
                 <div class="medallion">${c.symbol}</div>
-                ${statusHtml}
+                <div class="folio-head-text">
+                  <h3 class="folio-title folio-title-link" data-read="${c.slug}">${c.title}</h3>
+                  <div class="folio-en">${c.en}</div>
+                </div>
               </div>
-              <h3 class="folio-title ${isDone ? 'folio-title-link' : ''}" ${isDone ? `data-read="${c.slug}"` : ''}>${c.title}</h3>
-              <div class="folio-en">${c.en}</div>
               <p class="folio-desc">${c.summary}</p>
               <div class="folio-footer">
                 <div class="domain-row">${domainsHtml}</div>
-                ${footerRight}
+                <div class="icon-actions">
+                  <button class="icon-btn" type="button" data-read="${c.slug}" aria-label="阅览《${c.title}》" data-tip="阅览卷宗">${ICON_BOOK}</button>
+                  <a class="icon-btn accent" href="./concepts/${c.slug}/" aria-label="进入《${c.title}》交互实验" data-tip="交互实验">${ICON_LAB}</a>
+                </div>
               </div>
             </article>
           `;
