@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg?v=2" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg?v=2" />
-    <img alt="ΑΤΛΑΣ ΕΝΝΟΙΩΝ (Concept Atlas) — ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ" src="./assets/banner-light.svg?v=2" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-greek-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-greek-light.svg" />
+    <img alt="ΑΤΛΑΣ ΕΝΝΟΙΩΝ (Concept Atlas) — ΜΗΔΕΙΣ ΑΓΕΩΜΕΤΡΗΤΟΣ ΕΙΣΙΤΩ" src="./assets/banner-greek-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -26,9 +26,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-light.svg" />
-    <img alt="" src="./assets/meander-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-greek-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-greek-light.svg" />
+    <img alt="" src="./assets/meander-greek-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -64,9 +64,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-light.svg" />
-    <img alt="" src="./assets/meander-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-greek-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-greek-light.svg" />
+    <img alt="" src="./assets/meander-greek-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -93,9 +93,9 @@ concept-atlas/
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-light.svg" />
-    <img alt="" src="./assets/meander-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/meander-greek-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/meander-greek-light.svg" />
+    <img alt="" src="./assets/meander-greek-light.svg" width="100%" />
   </picture>
 </p>
 
