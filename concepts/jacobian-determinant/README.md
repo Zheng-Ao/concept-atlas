@@ -8,7 +8,7 @@ interactive: true
 
 # 雅可比行列式与散度 (Jacobian Determinant, $\det J$ & Divergence, $\nabla \cdot v$)
 
-> **一句话本质**：雅可比行列式 $\det J_f(x)$ 是非线性映射在局部的**有向微元体积缩放因子**；当变换拆解为沿速度场 $\dot{x} = v(x, t)$ 的连续流动时，它的无穷小时间导数精确退化为**散度** $\nabla \cdot v = \operatorname{tr}(J_v)$——即空间微元的**瞬时相对体积膨胀率**。前者掌管离散变量替换与标准化流（Normalizing Flows），后者掌管连续性方程、Liouville 定理与连续流生成模型（Neural ODE / Flow Matching）。
+> **一句话本质**：雅可比行列式 $\det J_f(x)$ 是非线性映射在局部的**有向微元体积缩放因子**；当变换拆解为沿速度场 $\dot{x} = v(x, t)$ 的连续流动时，它的无穷小时间导数精确退化为**散度** $\nabla \cdot v = \mathrm{tr}(J_v)$——即空间微元的**瞬时相对体积膨胀率**。前者掌管离散变量替换与标准化流（Normalizing Flows），后者掌管连续性方程、Liouville 定理与连续流生成模型（Neural ODE / Flow Matching）。
 
 > [!TIP]
 > **交互式可视化**：[打开雅可比行列式与散度实时实验室 (Live Demo)](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/)
@@ -42,7 +42,7 @@ $$
 对该局部线性算子取行列式，即得**雅可比行列式（Jacobian Determinant）** $\det J_f(x)$：
 
 * **绝对值 $|\det J_f(x)|$**：局部微元体积的缩放倍率，满足 $\mathrm{d}V_y = |\det J_f(x)|\,\mathrm{d}V_x$。
-* **符号 $\operatorname{sgn}\!\big(\det J_f(x)\big)$**：局部空间定向（手性）。正值表示保持定向，负值表示发生镜像翻转，$0$ 表示局部降维坍缩（不可逆）。
+* **符号 $\mathrm{sgn}\big(\det J_f(x)\big)$**：局部空间定向（手性）。正值表示保持定向，负值表示发生镜像翻转，$0$ 表示局部降维坍缩（不可逆）。
 
 ### 1.2 从离散到连续：一阶展开与散度的诞生
 
@@ -58,24 +58,24 @@ $$
 J_{\Phi_{\Delta t}}(x) = I + J_v(x, t)\,\Delta t + O(\Delta t^2)
 $$
 
-利用行列式在单位矩阵处的经典一阶展开 $\det(I + \varepsilon A) = 1 + \varepsilon \operatorname{tr}(A) + O(\varepsilon^2)$，立即得到：
+利用行列式在单位矩阵处的经典一阶展开 $\det(I + \varepsilon A) = 1 + \varepsilon \mathrm{tr}(A) + O(\varepsilon^2)$，立即得到：
 
 $$
-\det J_{\Phi_{\Delta t}}(x) = 1 + \operatorname{tr}\!\big(J_v(x, t)\big)\,\Delta t + O(\Delta t^2) = 1 + \big(\nabla \cdot v(x, t)\big)\,\Delta t + O(\Delta t^2)
+\det J_{\Phi_{\Delta t}}(x) = 1 + \mathrm{tr}\big(J_v(x, t)\big)\,\Delta t + O(\Delta t^2) = 1 + \big(\nabla \cdot v(x, t)\big)\,\Delta t + O(\Delta t^2)
 $$
 
 其中速度场雅可比矩阵的**迹**正是向量微积分中的**散度（Divergence）**：
 
 $$
-\nabla \cdot v = \operatorname{div} v = \operatorname{tr}(J_v) = \sum_{i=1}^{d} \frac{\partial v_i}{\partial x_i}
+\nabla \cdot v = \mathrm{div}\,v = \mathrm{tr}(J_v) = \sum_{i=1}^{d} \frac{\partial v_i}{\partial x_i}
 $$
 
 ### 1.3 Liouville 公式：离散缩放与连续散度的精确对偶
 
-记流映射 $\Phi_t(x_0) = x(t)$ 的雅可比矩阵为 $J(t) = \frac{\partial x(t)}{\partial x_0}$，它满足变分方程 $\frac{\mathrm{d}J}{\mathrm{d}t} = J_v(x(t), t)\,J(t)$ 且 $J(0) = I$。应用 Jacobi 矩阵微商公式 $\frac{\mathrm{d}}{\mathrm{d}t}\log|\det J| = \operatorname{tr}(J^{-1}\dot{J})$，得 **Liouville 公式**：
+记流映射 $\Phi_t(x_0) = x(t)$ 的雅可比矩阵为 $J(t) = \frac{\partial x(t)}{\partial x_0}$，它满足变分方程 $\frac{\mathrm{d}J}{\mathrm{d}t} = J_v(x(t), t)\,J(t)$ 且 $J(0) = I$。应用 Jacobi 矩阵微商公式 $\frac{\mathrm{d}}{\mathrm{d}t}\log|\det J| = \mathrm{tr}(J^{-1}\dot{J})$，得 **Liouville 公式**：
 
 $$
-\frac{\mathrm{d}}{\mathrm{d}t}\log \left|\det J_{\Phi_t}(x_0)\right| = \operatorname{tr}\!\Big(J(t)^{-1} J_v(x(t), t) J(t)\Big) = \operatorname{tr}\!\big(J_v(x(t), t)\big) = (\nabla \cdot v)\big(x(t), t\big)
+\frac{\mathrm{d}}{\mathrm{d}t}\log \left|\det J_{\Phi_t}(x_0)\right| = \mathrm{tr}\Big(J(t)^{-1} J_v(x(t), t) J(t)\Big) = \mathrm{tr}\big(J_v(x(t), t)\big) = (\nabla \cdot v)\big(x(t), t\big)
 $$
 
 两边从 $0$ 积分到 $T$，彻底打通离散与连续：
@@ -84,7 +84,7 @@ $$
 \left|\det J_{\Phi_T}(x_0)\right| = \exp\!\left(\int_0^T (\nabla \cdot v)\big(x(t), t\big)\,\mathrm{d}t\right)
 $$
 
-> **李群与李代数视角**：行列式 $\det$ 是乘法型的体积缩放，迹 $\operatorname{tr}$ 是它在单位元切空间上的线性微分（$\det(\exp A) = \exp(\operatorname{tr} A)$）。因此，离散复合中“相乘的雅可比行列式”，在连续时间中必然变为“累加积分的散度”。
+> **李群与李代数视角**：行列式 $\det$ 是乘法型的体积缩放，迹 $\mathrm{tr}$ 是它在单位元切空间上的线性微分（$\det(\exp A) = \exp(\mathrm{tr}\,A)$）。因此，离散复合中“相乘的雅可比行列式”，在连续时间中必然变为“累加积分的散度”。
 
 ---
 
@@ -158,10 +158,10 @@ $$
   （当 $X = \mu + \Sigma^{1/2} Z$ 为线性高斯变换时，$\log|\det J| = \frac{1}{2}\log\det\Sigma$，正好还原多元高斯熵公式。）
 * **高维计算复杂度与 Hutchinson 迹估计器**：
   * 离散一般稠密雅可比求 $\det J_f$ 复杂度为 $O(d^3)$，因此离散流模型常受限于三角/耦合结构（如 RealNVP、MAF）以把行列式降为 $O(d)$ 对角线乘积。
-  * 连续流只需计算迹 $\operatorname{tr}(J_v)$。借助 **Hutchinson 迹估计器**：
+  * 连续流只需计算迹 $\mathrm{tr}(J_v)$。借助 **Hutchinson 迹估计器**：
 
 $$
-\nabla \cdot v(x) = \operatorname{tr}\!\big(J_v(x)\big) = \mathbb{E}_{\epsilon}\!\left[\epsilon^\top J_v(x)\,\epsilon\right], \qquad \mathbb{E}[\epsilon]=0,\; \operatorname{Cov}(\epsilon)=I
+\nabla \cdot v(x) = \mathrm{tr}\big(J_v(x)\big) = \mathbb{E}_{\epsilon}\!\left[\epsilon^\top J_v(x)\,\epsilon\right], \qquad \mathbb{E}[\epsilon]=0,\; \mathrm{Cov}(\epsilon)=I
 $$
 
     只需一次向量-雅可比积（反向传播），即可在 $O(d)$ 代价下无偏估计**任意无约束神经网络**的散度（FFJORD 的核心思想）。

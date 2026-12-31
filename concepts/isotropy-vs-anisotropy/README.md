@@ -57,18 +57,18 @@ $$
 2. **分数各向异性（Fractional Anisotropy, FA）**：扩散张量磁共振（DTI）中的经典无量纲指标
 
 $$
-\operatorname{FA}(\Lambda) = \sqrt{\frac{d}{d - 1}\cdot\frac{\sum_{k=1}^{d}(\lambda_k - \bar{\lambda})^2}{\sum_{k=1}^{d}\lambda_k^2}} \in [0, 1], \qquad \bar{\lambda} = \frac{1}{d}\sum_{k=1}^{d}\lambda_k
+\mathrm{FA}(\Lambda) = \sqrt{\frac{d}{d - 1}\cdot\frac{\sum_{k=1}^{d}(\lambda_k - \bar{\lambda})^2}{\sum_{k=1}^{d}\lambda_k^2}} \in [0, 1], \qquad \bar{\lambda} = \frac{1}{d}\sum_{k=1}^{d}\lambda_k
 $$
 
-   完全各向同性时 $\operatorname{FA} = 0$；退化为单一纤维方向（仅 $\lambda_1 > 0$，其余为 $0$）时 $\operatorname{FA} = 1$。
+   完全各向同性时 $\mathrm{FA} = 0$；退化为单一纤维方向（仅 $\lambda_1 > 0$，其余为 $0$）时 $\mathrm{FA} = 1$。
 
 3. **参与比有效秩（Participation Ratio / Effective Rank）**：衡量能量真正铺开了多少个独立维度
 
 $$
-\operatorname{PR}(\Lambda) = \frac{\left(\sum_{k=1}^{d}\lambda_k\right)^2}{\sum_{k=1}^{d}\lambda_k^2} \in [1, d]
+\mathrm{PR}(\Lambda) = \frac{\left(\sum_{k=1}^{d}\lambda_k\right)^2}{\sum_{k=1}^{d}\lambda_k^2} \in [1, d]
 $$
 
-   完全各向同性时 $\operatorname{PR} = d$；坍缩到一维直线时 $\operatorname{PR} = 1$。
+   完全各向同性时 $\mathrm{PR} = d$；坍缩到一维直线时 $\mathrm{PR} = 1$。
 
 4. **嵌入余弦各向异性（Representation Anisotropy）**：在深度学习表征空间中，常用随机样本对的平均余弦相似度衡量向量是否挤进窄锥：
 
@@ -105,7 +105,7 @@ $$
 H = R_{45^\circ}\begin{pmatrix}\lambda_1 & 0 \\ 0 & \lambda_2\end{pmatrix} R_{45^\circ}^\top = \frac{1}{2}\begin{pmatrix}\lambda_1 + \lambda_2 & \lambda_1 - \lambda_2 \\ \lambda_1 - \lambda_2 & \lambda_1 + \lambda_2\end{pmatrix}
 $$
 
-  其对角部分 $\operatorname{diag}(H) = \frac{\lambda_1 + \lambda_2}{2} I$ 退化为纯标量倍单位阵！这意味着**只看对角元素的预条件器（Jacobi、RMSProp、Adam 的曲率近似）在斜向耦合峡谷上无法改善条件数**，必须借助含非对角信息的二阶预条件或谱正交化。
+  其对角部分 $\mathrm{diag}(H) = \frac{\lambda_1 + \lambda_2}{2} I$ 退化为纯标量倍单位阵！这意味着**只看对角元素的预条件器（Jacobi、RMSProp、Adam 的曲率近似）在斜向耦合峡谷上无法改善条件数**，必须借助含非对角信息的二阶预条件或谱正交化。
 
 ### 2.2 扩散张量与协方差的精确同一性
 
@@ -121,15 +121,15 @@ $$
 
 ## 3. 核心性质与衍生量
 
-* **各向异性度的旋转不变性**：$\kappa(M)$、$\operatorname{FA}(M)$ 与 $\operatorname{PR}(M)$ 都只依赖特征值谱，因此在任意正交旋转 $Q^\top M Q$ 下严格不变——换坐标系不会消灭真实的各向异性。
+* **各向异性度的旋转不变性**：$\kappa(M)$、$\mathrm{FA}(M)$ 与 $\mathrm{PR}(M)$ 都只依赖特征值谱，因此在任意正交旋转 $Q^\top M Q$ 下严格不变——换坐标系不会消灭真实的各向异性。
 * **白化 = 各向异性到各向同性的度量映射**：对任意正定各向异性算子 $M$，坐标变换 $\tilde{x} = M^{1/2} x$（优化预条件）或 $z = \Sigma^{-1/2}(x - \mu)$（统计白化）均把二次型化为标准欧氏内积 $\|\cdot\|_2^2$，将条件数从 $\kappa$ 压缩到 $1$。
-* **等周不等式与熵最大化**：在固定总方差 $\operatorname{tr}(\Sigma) = c$ 的所有分布中，**各向同性高斯** $\Sigma = \frac{c}{d} I$ 使行列式 $\det(\Sigma) = \prod_k \lambda_k$ 达到唯一最大值（由 AM-GM 不等式），从而具有**最大微分熵**——各向异性总对应着某种方向上的结构约束或冗余。
+* **等周不等式与熵最大化**：在固定总方差 $\mathrm{tr}(\Sigma) = c$ 的所有分布中，**各向同性高斯** $\Sigma = \frac{c}{d} I$ 使行列式 $\det(\Sigma) = \prod_k \lambda_k$ 达到唯一最大值（由 AM-GM 不等式），从而具有**最大微分熵**——各向异性总对应着某种方向上的结构约束或冗余。
 
 ---
 
 ## 4. 失效边界与常见陷阱
 
-1. **把“对角矩阵 / 互不相关”误认为“各向同性”**：$\Sigma = \operatorname{diag}(10, 0.1)$ 虽然没有任何非对角相关性，但 $\kappa = 100$，仍是极强的各向异性（只是主轴恰好与坐标轴重合）。各向同性同时要求**无相关**且**各维方差完全相等**。
+1. **把“对角矩阵 / 互不相关”误认为“各向同性”**：$\Sigma = \mathrm{diag}(10, 0.1)$ 虽然没有任何非对角相关性，但 $\kappa = 100$，仍是极强的各向异性（只是主轴恰好与坐标轴重合）。各向同性同时要求**无相关**且**各维方差完全相等**。
 2. **混淆“各向同性（Isotropic）”与“均匀性（Homogeneous）”**：
    * **均匀性**是**平移不变**（性质不随位置 $x$ 变化）；
    * **各向同性**是**旋转不变**（性质不随方向 $\hat{v}$ 变化）。

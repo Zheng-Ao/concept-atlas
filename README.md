@@ -32,7 +32,7 @@
 
 | 概念 | 一句话直觉 | 状态 | 交互实验 |
 | :--- | :--- | :---: | :---: |
-| [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 局部有向微元体积缩放比 $\det J$；连续流中退化为瞬时膨胀率 $\operatorname{tr}(J_v) = \nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
+| [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 局部有向微元体积缩放比 $\det J$；连续流中退化为瞬时膨胀率 $\mathrm{tr}(J_v) = \nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
 | [各向同性与各向异性 (Isotropy vs. Anisotropy)](./concepts/isotropy-vs-anisotropy/README.md) | 旋转对称 $cI$ vs 定向张量 $U\Lambda U^\top$：决定优化峡谷条件数与物理扩散方向性 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/isotropy-vs-anisotropy/) |
 
 ---

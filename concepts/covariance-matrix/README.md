@@ -24,14 +24,14 @@ interactive: true
 
 $$
 \Sigma = \mathbb{E}\left[(x - \mu)(x - \mu)^\top\right] = \begin{pmatrix}
-\operatorname{Var}(x_1) & \operatorname{Cov}(x_1, x_2) & \cdots & \operatorname{Cov}(x_1, x_d) \\
-\operatorname{Cov}(x_2, x_1) & \operatorname{Var}(x_2) & \cdots & \operatorname{Cov}(x_2, x_d) \\
+\mathrm{Var}(x_1) & \mathrm{Cov}(x_1, x_2) & \cdots & \mathrm{Cov}(x_1, x_d) \\
+\mathrm{Cov}(x_2, x_1) & \mathrm{Var}(x_2) & \cdots & \mathrm{Cov}(x_2, x_d) \\
 \vdots & \vdots & \ddots & \vdots \\
-\operatorname{Cov}(x_d, x_1) & \operatorname{Cov}(x_d, x_2) & \cdots & \operatorname{Var}(x_d)
+\mathrm{Cov}(x_d, x_1) & \mathrm{Cov}(x_d, x_2) & \cdots & \mathrm{Var}(x_d)
 \end{pmatrix}
 $$
 
-* **对角线元素 $\Sigma_{ii} = \operatorname{Var}(x_i) = \sigma_i^2 \ge 0$**：第 $i$ 维自身的波动幅度。
+* **对角线元素 $\Sigma_{ii} = \mathrm{Var}(x_i) = \sigma_i^2 \ge 0$**：第 $i$ 维自身的波动幅度。
 * **非对角线元素 $\Sigma_{ij} = \mathbb{E}[(x_i - \mu_i)(x_j - \mu_j)]$**：第 $i$ 维与第 $j$ 维的线性联动强度。正值表示同增同减，负值表示此消彼长，$0$ 表示无线性相关。
 
 **样本估计**：给定 $n$ 个样本组成的中心化矩阵 $\tilde{X} \in \mathbb{R}^{n \times d}$（每行已减去样本均值 $\hat{\mu}$），无偏样本协方差矩阵为：
@@ -62,7 +62,7 @@ $$
 | $\Sigma$ 的结构 | 矩阵形式示例 | 等密度轮廓形态 | 统计含义 |
 | :--- | :--- | :--- | :--- |
 | **各向同性** | $\sigma^2 I$ | 标准圆 | 各维尺度相同、互不线性相关 |
-| **对角阵** | $\operatorname{diag}(\sigma_1^2, \sigma_2^2)$ | 与坐标轴对齐的椭圆 | 无线性相关，但各维方差不同 |
+| **对角阵** | $\mathrm{diag}(\sigma_1^2, \sigma_2^2)$ | 与坐标轴对齐的椭圆 | 无线性相关，但各维方差不同 |
 | **满秩一般阵** | $\Sigma_{12} \neq 0$ | 倾斜旋转的椭圆 | 存在线性相关，主轴偏离坐标轴 |
 | **奇异 / 秩亏阵** | 存在 $\lambda_k = 0$ | 压扁成低维线段 | 存在严格线性冗余，落在低维子空间，$\Sigma$ 不可逆 |
 
@@ -70,7 +70,7 @@ $$
 
 ## 3. 核心性质与衍生量
 
-* **半正定性（PSD）**：对任意方向 $v \in \mathbb{R}^d$，均有 $v^\top \Sigma v = \operatorname{Var}(v^\top x) \ge 0$。任何投影方向上的方差都不可能为负。
+* **半正定性（PSD）**：对任意方向 $v \in \mathbb{R}^d$，均有 $v^\top \Sigma v = \mathrm{Var}(v^\top x) \ge 0$。任何投影方向上的方差都不可能为负。
 * **仿射变换法则**：若 $y = Ax + b$，则新变量的协方差矩阵为：
 
 $$
@@ -79,7 +79,7 @@ $$
 
   取 $A = \Sigma_x^{-1/2}$ 即得**白化（Whitening）**，将倾斜拉长的椭球还原为 $\Sigma_y = I$ 的标准球。
 * **迹与行列式的几何意义**：
-  * **迹** $\operatorname{tr}(\Sigma) = \sum_{k=1}^{d} \lambda_k$ 表示系统的**总方差**。
+  * **迹** $\mathrm{tr}(\Sigma) = \sum_{k=1}^{d} \lambda_k$ 表示系统的**总方差**。
   * **行列式** $\det(\Sigma) = \prod_{k=1}^{d} \lambda_k$ 称为**广义方差**，$\sqrt{\det(\Sigma)}$ 正比于数据椭球的**体积**，直接决定多元高斯分布的归一化常数与微分熵 $H(x) = \frac{1}{2}\log\det(2\pi e \Sigma)$。
 * **与相关系数矩阵的区别**：协方差受量纲影响（尺度放大 $c$ 倍，方差放大 $c^2$ 倍）。除以各自标准差后得到无量纲的皮尔逊相关系数矩阵：
 
@@ -91,8 +91,8 @@ $$
 
 ## 4. 失效边界与常见陷阱
 
-1. **零协方差不等于统计独立**：$\Sigma$ 只刻画**线性**联动。例如 $x_1 \sim \mathcal{N}(0, 1)$ 且 $x_2 = x_1^2$，两者完全确定性依赖，但 $\operatorname{Cov}(x_1, x_2) = \mathbb{E}[x_1^3] = 0$。只有在**联合高斯分布**下，不相关才等价于独立。
-2. **高维小样本病态与秩亏（$n \lesssim d$）**：样本协方差矩阵 $\hat{\Sigma}$ 的秩至多为 $n - 1$。当维度 $d$ 接近或超过样本数 $n$ 时，$\hat{\Sigma}$ 不可逆或严重病态——最大特征值被系统性高估，尾部特征值坍缩至 $0$，直接求逆 $\hat{\Sigma}^{-1}$ 会引发严重的数值爆炸。常见修正方式包括 Ledoit-Wolf 收缩估计 $(1 - \alpha)\hat{\Sigma} + \alpha \frac{\operatorname{tr}(\hat{\Sigma})}{d} I$、岭正则 $\hat{\Sigma} + \epsilon I$ 或低秩/因子模型近似。
+1. **零协方差不等于统计独立**：$\Sigma$ 只刻画**线性**联动。例如 $x_1 \sim \mathcal{N}(0, 1)$ 且 $x_2 = x_1^2$，两者完全确定性依赖，但 $\mathrm{Cov}(x_1, x_2) = \mathbb{E}[x_1^3] = 0$。只有在**联合高斯分布**下，不相关才等价于独立。
+2. **高维小样本病态与秩亏（$n \lesssim d$）**：样本协方差矩阵 $\hat{\Sigma}$ 的秩至多为 $n - 1$。当维度 $d$ 接近或超过样本数 $n$ 时，$\hat{\Sigma}$ 不可逆或严重病态——最大特征值被系统性高估，尾部特征值坍缩至 $0$，直接求逆 $\hat{\Sigma}^{-1}$ 会引发严重的数值爆炸。常见修正方式包括 Ledoit-Wolf 收缩估计 $(1 - \alpha)\hat{\Sigma} + \alpha \frac{\mathrm{tr}(\hat{\Sigma})}{d} I$、岭正则 $\hat{\Sigma} + \epsilon I$ 或低秩/因子模型近似。
 3. **对离群点极度敏感**：定义依赖偏离均值的二次项 $(x - \mu)(x - \mu)^\top$，极少数远离主体分布的异常样本即可大幅拉偏主轴方向与体积。在存在污染数据的场景中，需改用稳健估计量（如 Minimum Covariance Determinant, MCD）。
 
 ---
