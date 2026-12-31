@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://zheng-ao.github.io/concept-atlas/"><strong>🏛️ 古典衬线书阁阅览页 (GitHub Pages)</strong></a>
+  <a href="https://zheng-ao.github.io/concept-atlas/"><strong>🏛️ 阅览页</strong></a>
   &nbsp;·&nbsp;
   <a href="#tabula"><strong>📜 概念总图</strong></a>
   &nbsp;·&nbsp;
@@ -20,7 +20,7 @@
 
 以**概念**为一等公民的个人知识图谱（*Ἄτλας Ἐννοιῶν*）。每个核心概念皆是一枚自包含的**概念胶囊**，在同一处收拢严谨定义、几何直觉、失效边界、零依赖数值验证脚本与交互式可视化实验。
 
-* **古典书阁阅览**：访问 [GitHub Pages 古典衬线首页](https://zheng-ao.github.io/concept-atlas/)，欣赏带先贤交互图注的拉斐尔《雅典学院》湿壁画，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗。
+* **阅览页**：访问 [在线阅览页](https://zheng-ao.github.io/concept-atlas/)，欣赏带先贤交互图注的拉斐尔《雅典学院》湿壁画，以帕台农大理石 / 爱琴海夜曜石双主题与古典衬线字体沉浸阅读全部卷宗。
 * **仓库源码阅读**：直接在 GitHub 浏览各概念目录下的 `README.md`（原生渲染 LaTeX 公式）。
 * **交互式实验**：通过 GitHub Pages 访问带有 `index.html` 的概念目录，在线拖拽参数验证几何直觉。
 
