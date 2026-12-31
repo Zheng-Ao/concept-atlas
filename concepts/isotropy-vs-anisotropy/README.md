@@ -155,4 +155,4 @@ $$
 
 * **前置基础**：正交矩阵与旋转群 $O(d)$、特征值与谱分解、条件数
 * **平级对照**：[协方差矩阵](../covariance-matrix/README.md)（各向同性即 $\Sigma = \sigma^2 I$，各向异性即一般 SPD 椭球骨架）、[雅可比行列式与散度](../jacobian-determinant/README.md)（各向异性扩散方程 $\partial_t u = \nabla\cdot(D\nabla u)$ 由散度算子驱动）
-* **直接延伸**：白化（Whitening / ZCA & PCA）、马氏距离（Mahalanobis Distance）、二阶优化与自然梯度
+* **直接延伸**：白化（Whitening / ZCA & PCA）、马氏距离（Mahalanobis Distance）、二阶优化与自然梯度、[生成即采样](../generation-as-sampling/README.md)（各向同性噪声先验与高维典型集）

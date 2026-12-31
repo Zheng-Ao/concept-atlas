@@ -44,6 +44,7 @@
 | :--- | :--- | :---: | :---: |
 | [协方差矩阵 (Covariance Matrix)](./concepts/covariance-matrix/README.md) | 高维数据的“超椭球骨架”与局部距离标尺 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/covariance-matrix/) |
 | [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 空间拉大几倍、密度就稀释几倍；连续流里化为散度 $-\nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
+| [生成即采样 (Generation as Sampling)](./concepts/generation-as-sampling/README.md) | 把“创作”看作从未知概率地形中，按疏密抽出一枚新样本 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/generation-as-sampling/) |
 | 精度矩阵 (Precision Matrix) | 逆协方差矩阵，用零元素直接刻画条件独立性 | 计划中 | — |
 | 马氏距离 (Mahalanobis Distance) | 扣除尺度与相关性之后的“数据自适应欧氏距离” | 计划中 | — |
 
@@ -61,6 +62,13 @@
 | :--- | :--- | :---: | :---: |
 | [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 把微元方格拉变形的“体积倍率” $\det J$，连续流动时即瞬时膨胀率 $\nabla\cdot v$ | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
 | [各向同性与各向异性 (Isotropy vs. Anisotropy)](./concepts/isotropy-vs-anisotropy/README.md) | 空间是否“认方向”：全向均匀对称 vs 沿特定主轴快慢悬殊 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/isotropy-vs-anisotropy/) |
+
+### Δ · 生成建模与采样动力学
+
+| 概念 | 一句话直觉 | 状态 | 交互实验 |
+| :--- | :--- | :---: | :---: |
+| [生成即采样 (Generation as Sampling)](./concepts/generation-as-sampling/README.md) | 把一团各向同性噪声，经漂移或随机漫步“雕琢”进数据流形 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/generation-as-sampling/) |
+| [雅可比行列式与散度 (Jacobian Determinant & Divergence)](./concepts/jacobian-determinant/README.md) | 追踪噪声被捏成数据时，每一步体积形变带来的密度账本 | 已完成 | [Live Demo](https://Zheng-Ao.github.io/concept-atlas/concepts/jacobian-determinant/) |
 
 <p align="center">
   <picture>
@@ -88,7 +96,8 @@ concept-atlas/
 └── concepts/
     ├── covariance-matrix/           # 协方差矩阵（README + 交互实验室 + verify.py）
     ├── jacobian-determinant/        # 雅可比行列式与散度（README + 双模式实验室 + verify.py）
-    └── isotropy-vs-anisotropy/      # 各向同性与各向异性（README + 三合一实验室 + verify.py）
+    ├── isotropy-vs-anisotropy/      # 各向同性与各向异性（README + 三合一实验室 + verify.py）
+    └── generation-as-sampling/      # 生成即采样（README + 双模式实验室 + verify.py）
 ```
 
 <p align="center">

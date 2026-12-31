@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生成即采样实时实验室 · Concept Atlas</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --border: #24324a;
+      --border-strong: #334768;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #f59e0b;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --danger: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb span.sep { color: var(--text-dim); }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    h1 .sym {
+      color: var(--accent);
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.7);
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: rgba(11, 16, 27, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active[data-mode="cont"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .mode-tab.active[data-mode="disc"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.28);
+    }
+
+    .formula-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(21, 30, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .formula-pill strong { color: var(--accent); }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.94fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(21, 30, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+    }
+
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .regime-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .regime-badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    .regime-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .regime-badge.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: var(--danger);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-toggle input { display: none; }
+
+    .chip-toggle .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .chip-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1c283d;
+    }
+
+    .chip-toggle.active .swatch { opacity: 1; }
+
+    .canvas-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.1 / 1;
+      max-height: 600px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .canvas-panel canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 11px;
+      bottom: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.82);
+      border: 1px solid rgba(51, 71, 104, 0.55);
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint strong { color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    /* Discrete Stage */
+    .prompt-banner {
+      background: rgba(9, 14, 24, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 15px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    .prompt-banner strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .prompt-blank {
+      display: inline-block;
+      min-width: 68px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0 6px;
+      margin: 0 2px;
+    }
+
+    .disc-chart-panel {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090e18;
+      border: 1px solid var(--border);
+    }
+
+    .disc-chart-panel canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sample-stream-box {
+      background: rgba(9, 14, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .sample-stream-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .token-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tok-chip {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+
+    .tok-chip.tail {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Experiments Row */
+    .experiments {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .experiments { grid-template-columns: 1fr; }
+    }
+
+    .exp-btn {
+      text-align: left;
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .exp-btn .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .exp-btn .exp-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel { padding: 15px 16px; }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coord-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: rgba(9, 14, 24, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      color: #ffffff;
+      background: #1e293b;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .seg-btn.active.green {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.5);
+    }
+
+    .seg-btn.active.rose {
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.5);
+    }
+
+    .control-group { margin-bottom: 11px; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      min-width: 56px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2c44;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b101b;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-primary.violet {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border-color: rgba(167, 139, 250, 0.6);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-cell {
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-cell .k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-cell .v {
+      font-family: var(--mono);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .metric-cell .sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .metric-cell.accent .v { color: var(--accent); }
+    .metric-cell.green .v { color: var(--green); }
+    .metric-cell.gold .v { color: var(--gold); }
+    .metric-cell.rose .v { color: var(--rose); }
+    .metric-cell.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .metric-cell.danger .v { color: var(--danger); }
+
+    .ratio-bar-wrap {
+      margin-top: 10px;
+      background: rgba(9, 14, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .ratio-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .ratio-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(251, 113, 133, 0.45);
+      overflow: hidden;
+    }
+
+    .ratio-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.1s linear;
+    }
+
+    .ratio-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+    }
+
+    .insight-box {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: rgba(9, 14, 24, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.48;
+    }
+
+    .insight-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="breadcrumb">
+          <span>Concept Atlas</span>
+          <span class="sep">/</span>
+          <span>Interactive Lab</span>
+        </div>
+        <h1>生成即采样实时实验室 <span class="sym">x ~ p_θ</span></h1>
+        <p class="subtitle">MAP 优化 vs Langevin 采样 · 孤岛权重失明与退火扩散 · Temperature / Top-p 核采样整形</p>
+      </div>
+      <div class="header-actions">
+        <a id="readmeLink" class="pill-link" href="https://github.com/Zheng-Ao/concept-atlas/blob/main/concepts/generation-as-sampling/README.md" target="_blank" rel="noopener">查看概念笔记 README</a>
+        <a id="atlasLink" class="pill-link" href="https://zheng-ao.github.io/concept-atlas/" target="_blank" rel="noopener">返回在线阅览页</a>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="cont" type="button">🌋 连续空间 · MAP / Langevin / 退火扩散</button>
+        <button class="mode-tab" data-mode="disc" type="button">🎲 离散自回归 · Temperature / Top-k / Top-p</button>
+      </div>
+      <div id="formulaPill" class="formula-pill">
+        <strong>x_{k+1} = x_k + ½η ∇log p(x_k) + √(ηT) ε</strong> &nbsp;·&nbsp; 梯度爬峰 vs 噪声保多样性
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Left Stage -->
+      <section class="card stage-card">
+        <div class="stage-topbar">
+          <div id="regimeBadge" class="regime-badge warn">
+            <span class="dot"></span>
+            <span id="regimeText">单尺度 Langevin · 孤岛权重失明中</span>
+          </div>
+          <div id="contLayers" class="layer-toggles">
+            <label class="chip-toggle active" data-layer="score">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#94a3b8"></span>Score 梯度场
+            </label>
+            <label class="chip-toggle active" data-layer="contours">
+              <input type="checkbox" checked />
+              <span class="swatch" style="background:#38bdf8"></span>目标密度等高线
+            </label>
+          </div>
+        </div>
+
+        <!-- Stage A: Continuous 2D Sampling Canvas -->
+        <div id="stageCont" class="canvas-panel">
+          <canvas id="canvasCont"></canvas>
+          <div class="canvas-hint">
+            点击画布任意处投放新噪声粒子；白十字为真实模态中心，<strong>观察比例与扩展度</strong>
+          </div>
+        </div>
+
+        <!-- Stage B: Discrete Token Sampling Shaper -->
+        <div id="stageDisc" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+          <div class="prompt-banner" id="promptBanner">
+            语境提示：<strong>「柏拉图学园的门楣上铭刻着不懂<span class="prompt-blank" id="lastSampledBlank">____</span>者不得入内」</strong>
+          </div>
+
+          <div class="disc-chart-panel">
+            <canvas id="canvasDisc"></canvas>
+          </div>
+
+          <div class="sample-stream-box">
+            <div class="sample-stream-head">
+              <span>连续随机抽样序列（32 次独立采样）</span>
+              <span id="streamStats" style="font-family:var(--mono);color:var(--accent)">独有词数: — · 长尾幻觉命中: 0 次</span>
+            </div>
+            <div id="tokenChips" class="token-chips"></div>
+          </div>
+        </div>
+
+        <div id="legendCont" class="legend-inline">
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>高密度数据流形</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>采样粒子 xᵢ(t)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#fb7185"></span>离流形低密度粒子</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>真实峰中心与理论权重</span>
+        </div>
+
+        <div id="legendDisc" class="legend-inline hidden">
+          <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Top-k / Top-p 入围候选词</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#334155"></span>被截断归零的长尾词</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#fb7185"></span>高风险长尾幻觉词（仍保留在候选池）</span>
+        </div>
+
+        <div class="experiments">
+          <button class="exp-btn" id="expMapCollapse" type="button">
+            <span class="exp-tag">实验 1 · 优化 ≠ 采样 (MAP 塌缩)</span>
+            <span class="exp-desc">关闭噪声（MAP / T=0），看整团粒子瞬间塌缩为两个零体积死点。</span>
+          </button>
+          <button class="exp-btn" id="expIslandFix" type="button">
+            <span class="exp-tag">实验 2 · 破解孤岛权重失明</span>
+            <span class="exp-desc">对比单尺度卡死 ~50:50 vs 一键多尺度退火跨越鸿沟精准还原 75:25。</span>
+          </button>
+          <button class="exp-btn" id="expNucleus" type="button">
+            <span class="exp-tag">实验 3 · 高温幻觉 vs Top-p 止血</span>
+            <span class="exp-desc">切到离散模式：拉高温度直击长尾幻觉，再把 Top-p 收至 0.85 瞬间截断。</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <!-- Mode A Controls & Telemetry -->
+        <div id="sideCont">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>采样算法与目标地形</span>
+              <span class="coord-pill" id="contStepPill">step = 0</span>
+            </div>
+
+            <div class="seg-3">
+              <button class="seg-btn rose" data-algo="map" type="button">MAP 贪心 (T=0)</button>
+              <button class="seg-btn active" data-algo="langevin" type="button">单尺度 Langevin</button>
+              <button class="seg-btn green" data-algo="annealed" type="button">退火多尺度</button>
+            </div>
+
+            <div class="seg-3" style="margin-bottom:13px">
+              <button class="seg-btn active" data-dist="bimodal" type="button">双峰 75:25</button>
+              <button class="seg-btn" data-dist="quad" type="button">四峰孤岛</button>
+              <button class="seg-btn" data-dist="ring" type="button">环形低维流形</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="tempSlider">采样温度 <strong>T</strong> (噪声强度)</label>
+                <span class="control-val" id="tempVal">1.00</span>
+              </div>
+              <input id="tempSlider" type="range" min="0" max="3.5" step="0.05" value="1.00" />
+            </div>
+
+            <div class="control-group" id="sepGroup">
+              <div class="control-header">
+                <label for="sepSlider">模态间距 <strong>d</strong> (制造低密度鸿沟)</label>
+                <span class="control-val" id="sepVal">4.20</span>
+              </div>
+              <input id="sepSlider" type="range" min="1.4" max="5.2" step="0.1" value="4.20" />
+            </div>
+
+            <div class="action-row">
+              <button id="contPlayBtn" class="btn btn-primary" type="button">⏸ 暂停演化</button>
+              <button id="contResetBtn" class="btn" type="button">重撒噪声云</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>采样质量实时遥测</span>
+              <span class="coord-pill" id="annealPill">σ_noise = 0.00</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell accent" id="ratioCell">
+                <div class="k"><span id="m1Label">主峰实测占比</span><span>理论 75%</span></div>
+                <div class="v" id="m1Val">50.0%</div>
+                <div class="sub" id="m1Sub">理想应接近 75.0%</div>
+              </div>
+              <div class="metric-cell green" id="spreadCell">
+                <div class="k"><span>局部扩展度 σ̂ / σ</span><span>多样性</span></div>
+                <div class="v" id="m2Val">1.00×</div>
+                <div class="sub" id="m2Sub">MAP=0塌缩；T=1贴合</div>
+              </div>
+              <div class="metric-cell rose" id="offCell">
+                <div class="k"><span>离流形失真率</span><span>真实性</span></div>
+                <div class="v" id="m3Val">4.2%</div>
+                <div class="sub">落在极低密度真空区比例</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span>平均对数密度</span><span>E[log p(x)]</span></div>
+                <div class="v" id="m4Val">-1.42</div>
+                <div class="sub">并非越高越好（MAP虚高）</div>
+              </div>
+            </div>
+
+            <div id="bimodalRatioBox" class="ratio-bar-wrap">
+              <div class="ratio-head">
+                <span>左峰 (理论 75%) vs 右峰 (理论 25%)</span>
+                <span id="ratioSplitText" style="font-family:var(--mono);color:var(--text)">50% / 50%</span>
+              </div>
+              <div class="ratio-track">
+                <div id="ratioFill" class="ratio-fill" style="width:50%"></div>
+                <div class="ratio-marker" style="left:75%" title="理论真值 75%"></div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="contInsight">
+              当前双峰间距较宽，中间存在低密度鸿沟：单尺度 Langevin 的粒子难以翻越鸿沟，实测占比停留在初始对称的 <strong>~50:50</strong>。点击上方「退火多尺度」观察鸿沟被大噪声填平并精准还原 <strong>75:25</strong>！
+            </div>
+          </section>
+        </div>
+
+        <!-- Mode B Controls & Telemetry -->
+        <div id="sideDisc" class="hidden">
+          <section class="card panel" style="margin-bottom:14px">
+            <div class="panel-title">
+              <span>离散自回归解码整形</span>
+              <span class="coord-pill" id="discCtxPill">长尾陷阱语境</span>
+            </div>
+
+            <div class="seg-3">
+              <button class="seg-btn active" data-ctx="academy" type="button">学园铭文</button>
+              <button class="seg-btn" data-ctx="creative" type="button">创意开放</button>
+              <button class="seg-btn" data-ctx="strict" type="button">高确信事实</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="dTemp">温度 <strong>Temperature T</strong></label>
+                <span class="control-val" id="dTempVal">1.00</span>
+              </div>
+              <input id="dTemp" type="range" min="0.05" max="2.40" step="0.05" value="1.00" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="dTopK">截断数 <strong>Top-k</strong></label>
+                <span class="control-val" id="dTopKVal">12</span>
+              </div>
+              <input id="dTopK" type="range" min="1" max="12" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="dTopP">核采样阈值 <strong>Top-p (Nucleus)</strong></label>
+                <span class="control-val" id="dTopPVal">0.90</span>
+              </div>
+              <input id="dTopP" type="range" min="0.10" max="1.00" step="0.02" value="0.90" />
+            </div>
+
+            <div class="action-row">
+              <button id="resampleTokensBtn" class="btn btn-primary violet" type="button">🎲 连续采样 32 次</button>
+              <button id="resetDiscBtn" class="btn" type="button">重置</button>
+            </div>
+
+            <div class="presets">
+              <button class="preset-btn" data-disc-preset="greedy" type="button">Greedy 贪心 (T=0.05)</button>
+              <button class="preset-btn" data-disc-preset="nucleus" type="button">经典核采样 (T=0.9, p=0.85)</button>
+              <button class="preset-btn" data-disc-preset="hot" type="button">高温失控 (T=2.0, p=1.0)</button>
+            </div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-title">
+              <span>信息熵与长尾风险遥测</span>
+              <span class="coord-pill" id="keptCountPill">入围 4 / 12 词</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell accent">
+                <div class="k"><span>分布熵 H(q)</span><span>bits</span></div>
+                <div class="v" id="dEntVal">1.58</div>
+                <div class="sub" id="dPplSub">等效候选数 2ᴴ = 3.0 词</div>
+              </div>
+              <div class="metric-cell green">
+                <div class="k"><span>首词概率 q₁</span><span>确定性</span></div>
+                <div class="v" id="dMaxVal">62.4%</div>
+                <div class="sub">100% 即完全贪心复读</div>
+              </div>
+              <div class="metric-cell rose" id="tailRiskCell">
+                <div class="k"><span>长尾幻觉概率</span><span>风险质量</span></div>
+                <div class="v" id="dTailVal">2.1%</div>
+                <div class="sub">Top-p 可直接清零长尾</div>
+              </div>
+              <div class="metric-cell gold">
+                <div class="k"><span>入围候选池</span><span>|V^(p)|</span></div>
+                <div class="v" id="dKeptVal">4 词</div>
+                <div class="sub">随语境确信度自适应</div>
+              </div>
+            </div>
+
+            <div class="insight-box" id="discInsight">
+              观察 <strong>Temperature</strong>（整体拉平/尖锐化）与 <strong>Top-p</strong>（动态砍掉长尾低概率词）如何协同保护生成质量。
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Shared DOM ----------
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const formulaPill = document.getElementById('formulaPill');
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeText = document.getElementById('regimeText');
+      const contLayers = document.getElementById('contLayers');
+
+      const stageCont = document.getElementById('stageCont');
+      const stageDisc = document.getElementById('stageDisc');
+      const legendCont = document.getElementById('legendCont');
+      const legendDisc = document.getElementById('legendDisc');
+      const sideCont = document.getElementById('sideCont');
+      const sideDisc = document.getElementById('sideDisc');
+
+      const canvasCont = document.getElementById('canvasCont');
+      const canvasDisc = document.getElementById('canvasDisc');
+
+      // Continuous Controls
+      const tempSlider = document.getElementById('tempSlider');
+      const tempVal = document.getElementById('tempVal');
+      const sepSlider = document.getElementById('sepSlider');
+      const sepVal = document.getElementById('sepVal');
+      const sepGroup = document.getElementById('sepGroup');
+      const contPlayBtn = document.getElementById('contPlayBtn');
+      const contResetBtn = document.getElementById('contResetBtn');
+      const contStepPill = document.getElementById('contStepPill');
+      const annealPill = document.getElementById('annealPill');
+
+      const ratioCell = document.getElementById('ratioCell');
+      const spreadCell = document.getElementById('spreadCell');
+      const offCell = document.getElementById('offCell');
+      const m1Label = document.getElementById('m1Label');
+      const m1Val = document.getElementById('m1Val');
+      const m1Sub = document.getElementById('m1Sub');
+      const m2Val = document.getElementById('m2Val');
+      const m2Sub = document.getElementById('m2Sub');
+      const m3Val = document.getElementById('m3Val');
+      const m4Val = document.getElementById('m4Val');
+      const bimodalRatioBox = document.getElementById('bimodalRatioBox');
+      const ratioFill = document.getElementById('ratioFill');
+      const ratioSplitText = document.getElementById('ratioSplitText');
+      const contInsight = document.getElementById('contInsight');
+
+      // Discrete Controls
+      const promptBanner = document.getElementById('promptBanner');
+      const discCtxPill = document.getElementById('discCtxPill');
+      const dTemp = document.getElementById('dTemp');
+      const dTempVal = document.getElementById('dTempVal');
+      const dTopK = document.getElementById('dTopK');
+      const dTopKVal = document.getElementById('dTopKVal');
+      const dTopP = document.getElementById('dTopP');
+      const dTopPVal = document.getElementById('dTopPVal');
+      const resampleTokensBtn = document.getElementById('resampleTokensBtn');
+      const resetDiscBtn = document.getElementById('resetDiscBtn');
+      const tokenChips = document.getElementById('tokenChips');
+      const streamStats = document.getElementById('streamStats');
+      const keptCountPill = document.getElementById('keptCountPill');
+      const dEntVal = document.getElementById('dEntVal');
+      const dPplSub = document.getElementById('dPplSub');
+      const dMaxVal = document.getElementById('dMaxVal');
+      const dTailVal = document.getElementById('dTailVal');
+      const tailRiskCell = document.getElementById('tailRiskCell');
+      const dKeptVal = document.getElementById('dKeptVal');
+      const discInsight = document.getElementById('discInsight');
+
+      // ---------- PRNG ----------
+      let rngState = 20261231;
+      function rand() {
+        rngState |= 0;
+        rngState = (rngState + 0x6D2B79F5) | 0;
+        let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function randn() {
+        const u1 = Math.max(1e-7, rand());
+        const u2 = rand();
+        return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      }
+
+      // ---------- App State ----------
+      const app = {
+        mode: 'cont',
+        cont: {
+          algo: 'langevin', // 'map' | 'langevin' | 'annealed'
+          dist: 'bimodal',  // 'bimodal' | 'quad' | 'ring'
+          temp: 1.0,
+          sep: 4.2,
+          playing: true,
+          step: 0,
+          annealTotal: 260,
+          showScore: true,
+          showContours: true,
+          particles: []
+        },
+        disc: {
+          ctxKey: 'academy',
+          temp: 1.0,
+          topK: 12,
+          topP: 0.90,
+          drawn: []
+        }
+      };
+
+      const WORLD = 4.3;
+      const PARTICLE_N = 320;
+      const ANNEAL_SIGMA_MAX = 2.65;
+
+      // ---------- Continuous Target Distributions & Exact Score ----------
+      function getModes() {
+        const d = app.cont.sep;
+        if (app.cont.dist === 'bimodal') {
+          return [
+            { x: -d / 2, y: 0, w: 0.75, sigma: 0.44, label: '75%' },
+            { x: d / 2, y: 0, w: 0.25, sigma: 0.44, label: '25%' }
+          ];
+        }
+        if (app.cont.dist === 'quad') {
+          const s = d * 0.44;
+          return [
+            { x: -s, y: s, w: 0.45, sigma: 0.42, label: '45%' },
+            { x: s, y: s, w: 0.25, sigma: 0.42, label: '25%' },
+            { x: -s, y: -s, w: 0.20, sigma: 0.42, label: '20%' },
+            { x: s, y: -s, w: 0.10, sigma: 0.42, label: '10%' }
+          ];
+        }
+        return [];
+      }
+
+      function currentAnnealSigma() {
+        if (app.cont.algo !== 'annealed') return 0.0;
+        const frac = Math.min(1, app.cont.step / app.cont.annealTotal);
+        // Geometric-like smooth schedule from ANNEAL_SIGMA_MAX down to 0
+        if (frac >= 1) return 0.0;
+        const eased = Math.pow(1 - frac, 1.8);
+        return ANNEAL_SIGMA_MAX * eased;
+      }
+
+      function evalDensityAndScore(x, y, sigmaAnn = 0) {
+        if (app.cont.dist === 'ring') {
+          const R = 2.15;
+          const sig0 = 0.25;
+          const sEff2 = sig0 * sig0 + sigmaAnn * sigmaAnn;
+          const r = Math.hypot(x, y);
+          const dr = r - R;
+          const logP = -(dr * dr) / (2 * sEff2) - Math.log(2 * Math.PI * R * Math.sqrt(2 * Math.PI * sEff2));
+          const rSafe = Math.max(0.08, r);
+          const scale = -dr / (sEff2 * rSafe);
+          return { logP, sx: scale * x, sy: scale * y };
+        }
+
+        const modes = getModes();
+        const logs = [];
+        let maxLog = -Infinity;
+        for (const m of modes) {
+          const s2 = m.sigma * m.sigma + sigmaAnn * sigmaAnn;
+          const dx = x - m.x, dy = y - m.y;
+          const lp = Math.log(m.w) - (dx * dx + dy * dy) / (2 * s2) - Math.log(2 * Math.PI * s2);
+          logs.push({ lp, dx, dy, s2 });
+          if (lp > maxLog) maxLog = lp;
+        }
+        let sumExp = 0;
+        const exps = logs.map((o) => {
+          const e = Math.exp(o.lp - maxLog);
+          sumExp += e;
+          return e;
+        });
+        const logP = maxLog + Math.log(Math.max(1e-300, sumExp));
+        let sx = 0, sy = 0;
+        for (let i = 0; i < logs.length; i++) {
+          const resp = exps[i] / sumExp;
+          sx += resp * (-logs[i].dx / logs[i].s2);
+          sy += resp * (-logs[i].dy / logs[i].s2);
+        }
+        return { logP, sx, sy };
+      }
+
+      // ---------- Continuous Particles Simulation ----------
+      function resetParticles() {
+        app.cont.step = 0;
+        const pts = [];
+        // Start from symmetric isotropic prior N(0, 1.45^2 I)
+        for (let i = 0; i < PARTICLE_N; i++) {
+          pts.push([randn() * 1.45, randn() * 1.45]);
+        }
+        app.cont.particles = pts;
+        invalidateHeatmap();
+      }
+
+      function stepParticles() {
+        const algo = app.cont.algo;
+        const sigmaAnn = currentAnnealSigma();
+        const baseSigma = app.cont.dist === 'ring' ? 0.25 : 0.44;
+        const effSigma2 = baseSigma * baseSigma + sigmaAnn * sigmaAnn;
+
+        // Adaptive Song & Ermon step scaling: eta proportional to effSigma^2, capped cleanly for stability
+        const etaBase = app.cont.dist === 'ring' ? 0.012 : 0.022;
+        const eta = algo === 'annealed'
+          ? Math.min(0.18, etaBase * (effSigma2 / (baseSigma * baseSigma)))
+          : etaBase;
+
+        const T = algo === 'map' ? 0.0 : (algo === 'annealed' ? 1.0 : app.cont.temp);
+        const noiseScale = Math.sqrt(Math.max(0, eta * T));
+
+        const pts = app.cont.particles;
+        for (let i = 0; i < pts.length; i++) {
+          let x = pts[i][0], y = pts[i][1];
+          const { sx, sy } = evalDensityAndScore(x, y, sigmaAnn);
+          // Mild gradient clip for numerical safety at extreme distances
+          const sMag = Math.hypot(sx, sy);
+          const cap = 22;
+          const cx = sMag > cap ? (sx / sMag) * cap : sx;
+          const cy = sMag > cap ? (sy / sMag) * cap : sy;
+
+          x += 0.5 * eta * cx + noiseScale * randn();
+          y += 0.5 * eta * cy + noiseScale * randn();
+
+          // Soft viewport reflection so boiling T>>1 particles stay observable
+          if (x < -WORLD + 0.1) x = -WORLD + 0.1;
+          if (x > WORLD - 0.1) x = WORLD - 0.1;
+          if (y < -WORLD + 0.1) y = -WORLD + 0.1;
+          if (y > WORLD - 0.1) y = WORLD - 0.1;
+          pts[i][0] = x;
+          pts[i][1] = y;
+        }
+        app.cont.step++;
+      }
+
+      // ---------- Offscreen Density Heatmap Cache ----------
+      const HM_N = 96;
+      const hmCanvas = document.createElement('canvas');
+      hmCanvas.width = HM_N;
+      hmCanvas.height = HM_N;
+      const hmCtx = hmCanvas.getContext('2d');
+      const hmImg = hmCtx.createImageData(HM_N, HM_N);
+      let cachedHmKey = '';
+
+      function invalidateHeatmap() { cachedHmKey = ''; }
+
+      function ensureHeatmap(sigmaAnn) {
+        const key = `${app.cont.dist}|${app.cont.sep.toFixed(2)}|${sigmaAnn.toFixed(2)}`;
+        if (key === cachedHmKey) return;
+        cachedHmKey = key;
+
+        const vals = new Float32Array(HM_N * HM_N);
+        let maxP = 1e-12;
+        for (let j = 0; j < HM_N; j++) {
+          const wy = WORLD - ((j + 0.5) / HM_N) * (2 * WORLD);
+          for (let i = 0; i < HM_N; i++) {
+            const wx = -WORLD + ((i + 0.5) / HM_N) * (2 * WORLD);
+            const { logP } = evalDensityAndScore(wx, wy, sigmaAnn);
+            const p = Math.exp(logP);
+            vals[j * HM_N + i] = p;
+            if (p > maxP) maxP = p;
+          }
+        }
+        const data = hmImg.data;
+        for (let idx = 0; idx < vals.length; idx++) {
+          const t = Math.pow(vals[idx] / maxP, 0.45);
+          const p = idx * 4;
+          // Deep slate -> oceanic cyan glow
+          data[p] = Math.round(9 + 34 * t);
+          data[p + 1] = Math.round(14 + 108 * t);
+          data[p + 2] = Math.round(24 + 165 * t);
+          data[p + 3] = 255;
+        }
+        hmCtx.putImageData(hmImg, 0, 0);
+      }
+
+      // ---------- Canvas Helpers ----------
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        if (w < 8 || h < 8) return null;
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 1.15, hs = 4.5) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hs * Math.cos(ang - 0.5), y2 - hs * Math.sin(ang - 0.5));
+        ctx.lineTo(x2 - hs * Math.cos(ang + 0.5), y2 - hs * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // ---------- Render Mode A (Continuous) ----------
+      function renderCont() {
+        const s = setupHiDPI(canvasCont);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const scale = Math.min(w, h) / (2 * WORLD);
+        const cx = w / 2, cy = h / 2;
+        const toC = (wx, wy) => [cx + wx * scale, cy - wy * scale];
+
+        const sigmaAnn = currentAnnealSigma();
+        ensureHeatmap(sigmaAnn);
+
+        // Background density heatmap
+        const plotSize = 2 * WORLD * scale;
+        ctx.drawImage(hmCanvas, cx - plotSize / 2, cy - plotSize / 2, plotSize, plotSize);
+
+        // Subtle axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        // Target ground-truth 1σ / 2σ contours
+        if (app.cont.showContours) {
+          if (app.cont.dist === 'ring') {
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(cx, cy, 2.15 * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.arc(cx, cy, (2.15 + 0.5) * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, (2.15 - 0.5) * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            for (const m of getModes()) {
+              const [mx, my] = toC(m.x, m.y);
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+              ctx.lineWidth = 1.25;
+              ctx.beginPath(); ctx.arc(mx, my, m.sigma * scale, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.arc(mx, my, 2 * m.sigma * scale, 0, Math.PI * 2); ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Mode center cross + weight label
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(mx - 6, my); ctx.lineTo(mx + 6, my);
+              ctx.moveTo(mx, my - 6); ctx.lineTo(mx, my + 6);
+              ctx.stroke();
+              ctx.fillStyle = '#fde68a';
+              ctx.font = '700 11.5px ui-monospace, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText(m.label, mx, my - 2 * m.sigma * scale - 6);
+            }
+          }
+        }
+
+        // Score vector field arrows
+        if (app.cont.showScore) {
+          const nV = 13;
+          const span = 3.7;
+          for (let i = 0; i <= nV; i++) {
+            for (let j = 0; j <= nV; j++) {
+              const wx = -span + (i / nV) * (2 * span);
+              const wy = -span + (j / nV) * (2 * span);
+              const { sx, sy } = evalDensityAndScore(wx, wy, sigmaAnn);
+              const mag = Math.hypot(sx, sy);
+              if (mag < 0.05) continue;
+              const len = Math.min(0.28, 0.08 + 0.09 * Math.log1p(mag));
+              const ux = (sx / mag) * len, uy = (sy / mag) * len;
+              const [x1, y1] = toC(wx - 0.3 * ux, wy - 0.3 * uy);
+              const [x2, y2] = toC(wx + 0.7 * ux, wy + 0.7 * uy);
+              drawArrow(ctx, x1, y1, x2, y2, 'rgba(148, 163, 184, 0.32)');
+            }
+          }
+        }
+
+        // Particles + Telemetry Calculation
+        const pts = app.cont.particles;
+        let logPSum = 0;
+        let offCount = 0;
+        let spreadSqSum = 0;
+        let leftCount = 0;
+        let majorCount = 0;
+        const modes = getModes();
+
+        for (let i = 0; i < pts.length; i++) {
+          const [x, y] = pts[i];
+          const { logP } = evalDensityAndScore(x, y, 0);
+          logPSum += logP;
+
+          let isOff = false;
+          if (app.cont.dist === 'ring') {
+            const dr = Math.abs(Math.hypot(x, y) - 2.15);
+            spreadSqSum += dr * dr;
+            if (dr > 0.75) isOff = true;
+          } else {
+            // Find nearest mode
+            let bestD2 = Infinity, bestIdx = 0;
+            for (let mIdx = 0; mIdx < modes.length; mIdx++) {
+              const d2 = (x - modes[mIdx].x) ** 2 + (y - modes[mIdx].y) ** 2;
+              if (d2 < bestD2) { bestD2 = d2; bestIdx = mIdx; }
+            }
+            const sig = modes[bestIdx].sigma;
+            spreadSqSum += bestD2 / 2; // 2D isotropic variance per axis
+            if (bestIdx === 0) majorCount++;
+            if (x < 0) leftCount++;
+            if (Math.sqrt(bestD2) > 2.7 * sig) isOff = true;
+          }
+          if (isOff) offCount++;
+
+          const [px, py] = toC(x, y);
+          ctx.beginPath();
+          ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = isOff ? 'rgba(251, 113, 133, 0.85)' : 'rgba(52, 211, 153, 0.84)';
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Update Telemetry UI
+        const n = pts.length;
+        const baseSig = app.cont.dist === 'ring' ? 0.25 : (modes[0] ? modes[0].sigma : 0.44);
+        const empSig = Math.sqrt(spreadSqSum / n);
+        const spreadRatio = empSig / baseSig;
+        const offPct = (offCount / n) * 100;
+        const avgLogP = logPSum / n;
+
+        contStepPill.textContent = `step = ${app.cont.step}`;
+        annealPill.textContent = app.cont.algo === 'annealed'
+          ? `σ_ann = ${sigmaAnn.toFixed(2)}`
+          : `T = ${app.cont.algo === 'map' ? '0.00' : app.cont.temp.toFixed(2)}`;
+
+        m2Val.textContent = `${spreadRatio.toFixed(2)}×`;
+        m3Val.textContent = `${offPct.toFixed(1)}%`;
+        m4Val.textContent = avgLogP.toFixed(2);
+
+        const collapsed = spreadRatio < 0.22;
+        const boiling = offPct > 28;
+        spreadCell.classList.toggle('danger', collapsed || spreadRatio > 1.75);
+        offCell.classList.toggle('danger', boiling);
+
+        if (app.cont.dist === 'bimodal') {
+          bimodalRatioBox.classList.remove('hidden');
+          const leftPct = (leftCount / n) * 100;
+          m1Label.textContent = '左峰实测占比';
+          m1Val.textContent = `${leftPct.toFixed(1)}%`;
+          m1Sub.textContent = '理论权重 75.0%';
+          ratioFill.style.width = `${leftPct.toFixed(1)}%`;
+          ratioSplitText.textContent = `${leftPct.toFixed(0)}% / ${(100 - leftPct).toFixed(0)}%`;
+          const ratioBad = Math.abs(leftPct - 75) > 12;
+          ratioCell.classList.toggle('danger', ratioBad);
+
+          updateContStatus(collapsed, boiling, ratioBad, leftPct, sigmaAnn);
+        } else if (app.cont.dist === 'quad') {
+          bimodalRatioBox.classList.add('hidden');
+          const majPct = (majorCount / n) * 100;
+          m1Label.textContent = '第一主峰占比';
+          m1Val.textContent = `${majPct.toFixed(1)}%`;
+          m1Sub.textContent = '理论权重 45.0%';
+          const ratioBad = Math.abs(majPct - 45) > 11;
+          ratioCell.classList.toggle('danger', ratioBad);
+          updateContStatus(collapsed, boiling, ratioBad, majPct, sigmaAnn);
+        } else {
+          bimodalRatioBox.classList.add('hidden');
+          // Angular coverage on ring (12 sectors)
+          const bins = new Array(12).fill(0);
+          for (const [x, y] of pts) {
+            const ang = (Math.atan2(y, x) + Math.PI) / (2 * Math.PI);
+            bins[Math.min(11, Math.floor(ang * 12))]++;
+          }
+          const covered = bins.filter((c) => c >= 4).length;
+          m1Label.textContent = '环带扇区覆盖';
+          m1Val.textContent = `${covered} / 12`;
+          m1Sub.textContent = '完整环带应为 12 / 12';
+          ratioCell.classList.toggle('danger', covered < 9);
+          updateContStatus(collapsed, boiling, false, 100, sigmaAnn);
+        }
+      }
+
+      function updateContStatus(collapsed, boiling, ratioBad, primaryPct, sigmaAnn) {
+        regimeBadge.className = 'regime-badge';
+        if (app.cont.algo === 'map' || (app.cont.algo === 'langevin' && app.cont.temp < 0.06)) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = 'MAP 贪心塌缩 · 零多样性（优化 ≠ 采样）';
+          contInsight.innerHTML =
+            `<strong>优化不是采样：</strong>关闭噪声后，所有粒子死锁在密度峰顶（局部扩展度跌至 <strong>${m2Val.textContent}</strong>），平均 log p 极高却完全丧失了分布体积与多样性。`;
+        } else if (boiling) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `高温沸腾失真 · ${m3Val.textContent} 粒子溢出流形`;
+          contInsight.innerHTML =
+            `<strong>温度过高（T = ${app.cont.temp.toFixed(2)}）：</strong>热噪声压倒梯度向心力，大量粒子冲入低密度空白区（失真率 <strong>${m3Val.textContent}</strong>），相当于生成“幻觉”与崩坏样本。`;
+        } else if (app.cont.algo === 'annealed' && sigmaAnn > 0.05) {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `多尺度退火中 (σ_ann = ${sigmaAnn.toFixed(2)} → 0)`;
+          contInsight.innerHTML =
+            `<strong>填平低密度鸿沟：</strong>大噪声平滑了能量地形，使粒子得以顺着全局倾斜流向高权重主峰，随后随 σ_ann → 0 精准结晶落位。`;
+        } else if (app.cont.algo === 'langevin' && ratioBad && app.cont.dist !== 'ring') {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = `孤岛权重失明 · 实测 ${primaryPct.toFixed(0)}% 严重偏离真值`;
+          contInsight.innerHTML =
+            `<strong>单尺度 Score 失明陷阱：</strong>宽间距鸿沟困住了粒子，导致主峰占比停留在 <strong>${primaryPct.toFixed(1)}%</strong>。切换上方「退火多尺度」即可跨越鸿沟还原真实比例！`;
+        } else {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = app.cont.algo === 'annealed'
+            ? '退火完成 · 真实性与多样性精确平衡'
+            : '健康采样 · 贴合数据流形典型集';
+          contInsight.innerHTML =
+            `<strong>理想采样平衡：</strong>粒子既紧密贴合高密度流形（低失真率），又保持真实方差与全局模态权重（扩展度 <strong>${m2Val.textContent}</strong>）。`;
+        }
+      }
+
+      // ---------- Mode B: Discrete Autoregressive Token Sampling ----------
+      const DISCRETE_CONTEXTS = {
+        academy: {
+          name: '学园铭文（长尾陷阱）',
+          prefix: '「柏拉图学园的门楣上铭刻着不懂',
+          suffix: '者不得入内」',
+          tokens: [
+            { text: '几何', logit: 5.4, tail: false },
+            { text: '数学', logit: 4.1, tail: false },
+            { text: '哲学', logit: 3.3, tail: false },
+            { text: '逻辑', logit: 2.5, tail: false },
+            { text: '天文', logit: 1.6, tail: false },
+            { text: '音乐', logit: 1.0, tail: false },
+            { text: '修辞', logit: 0.4, tail: false },
+            { text: '烹饪', logit: -0.5, tail: true },
+            { text: '股市', logit: -0.8, tail: true },
+            { text: '量子', logit: -1.1, tail: true },
+            { text: '足球', logit: -1.4, tail: true },
+            { text: '奶茶', logit: -1.7, tail: true }
+          ]
+        },
+        creative: {
+          name: '创意开放（多峰平缓）',
+          prefix: '「清晨推开窗，远方的山峦笼罩在一层',
+          suffix: '之中」',
+          tokens: [
+            { text: '薄雾', logit: 3.8, tail: false },
+            { text: '轻纱', logit: 3.6, tail: false },
+            { text: '晨曦', logit: 3.4, tail: false },
+            { text: '金晖', logit: 3.1, tail: false },
+            { text: '流云', logit: 2.9, tail: false },
+            { text: '霜色', logit: 2.5, tail: false },
+            { text: '烟雨', logit: 2.1, tail: false },
+            { text: '微光', logit: 1.7, tail: false },
+            { text: '代码', logit: -0.4, tail: true },
+            { text: '螺丝', logit: -0.8, tail: true },
+            { text: '税单', logit: -1.1, tail: true },
+            { text: '水泥', logit: -1.5, tail: true }
+          ]
+        },
+        strict: {
+          name: '高确信事实（尖峰）',
+          prefix: '「在欧氏平面中，任意三角形的内角和恒等于',
+          suffix: '」',
+          tokens: [
+            { text: '180°', logit: 7.2, tail: false },
+            { text: 'π 弧度', logit: 5.5, tail: false },
+            { text: '两直角', logit: 3.4, tail: false },
+            { text: '360°', logit: 0.6, tail: true },
+            { text: '90°', logit: 0.2, tail: true },
+            { text: '270°', logit: -0.2, tail: true },
+            { text: '120°', logit: -0.5, tail: true },
+            { text: '540°', logit: -0.9, tail: true },
+            { text: '42°', logit: -1.2, tail: true },
+            { text: '0°', logit: -1.5, tail: true },
+            { text: '无穷', logit: -1.8, tail: true },
+            { text: '未知', logit: -2.0, tail: true }
+          ]
+        }
+      };
+
+      function computeDiscreteShaped() {
+        const ctx = DISCRETE_CONTEXTS[app.disc.ctxKey];
+        const T = Math.max(0.05, app.disc.temp);
+        const scaled = ctx.tokens.map((t) => ({ ...t, s: t.logit / T }));
+        const maxS = Math.max(...scaled.map((t) => t.s));
+        let sumE = 0;
+        const raw = scaled.map((t) => {
+          const e = Math.exp(t.s - maxS);
+          sumE += e;
+          return { ...t, rawP: e };
+        });
+        raw.forEach((t) => { t.rawP /= sumE; });
+        raw.sort((a, b) => b.rawP - a.rawP);
+
+        // Apply Top-k then Top-p (Nucleus), always keeping at least 1 token
+        let cum = 0;
+        let kept = 0;
+        const items = raw.map((t, idx) => {
+          const passK = idx < app.disc.topK;
+          const passP = idx === 0 || cum < app.disc.topP;
+          const active = passK && passP;
+          cum += t.rawP;
+          if (active) kept++;
+          return { ...t, active, cumAfter: cum };
+        });
+
+        const activeSum = items.reduce((acc, t) => acc + (t.active ? t.rawP : 0), 0);
+        items.forEach((t) => { t.p = t.active ? t.rawP / activeSum : 0; });
+
+        // Entropy in bits
+        let H = 0;
+        let tailRisk = 0;
+        for (const t of items) {
+          if (t.p > 1e-12) H -= t.p * Math.log2(t.p);
+          if (t.tail) tailRisk += t.p;
+        }
+        return { ctx, items, kept, H, ppl: Math.pow(2, H), tailRisk, maxP: items[0].p };
+      }
+
+      function drawTokenSamples(shaped) {
+        const out = [];
+        for (let i = 0; i < 32; i++) {
+          const r = rand();
+          let acc = 0;
+          let picked = shaped.items[0];
+          for (const t of shaped.items) {
+            acc += t.p;
+            if (r <= acc) { picked = t; break; }
+          }
+          out.push(picked);
+        }
+        app.disc.drawn = out;
+      }
+
+      function renderDisc(redrawSamples = false) {
+        const shaped = computeDiscreteShaped();
+        if (redrawSamples || app.disc.drawn.length === 0) {
+          drawTokenSamples(shaped);
+        }
+
+        const lastTok = app.disc.drawn[0] ? app.disc.drawn[0].text : '____';
+        promptBanner.innerHTML = `语境提示：<strong>${shaped.ctx.prefix}<span class="prompt-blank">${lastTok}</span>${shaped.ctx.suffix}</strong>`;
+        discCtxPill.textContent = shaped.ctx.name;
+
+        // Render bar chart on canvasDisc
+        const s = setupHiDPI(canvasDisc);
+        if (s) {
+          const { ctx, w, h } = s;
+          const padL = 62, padR = 54, padT = 26, padB = 14;
+          const pw = w - padL - padR;
+          const ph = h - padT - padB;
+          const rowH = ph / shaped.items.length;
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 11px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('候选词 (按概率降序)', 10, 15);
+          ctx.fillText('整形后采样概率 q(w)', padL, 15);
+
+          shaped.items.forEach((it, idx) => {
+            const y = padT + idx * rowH;
+            const barY = y + 4;
+            const barH = Math.max(8, rowH - 8);
+
+            // Token label
+            ctx.fillStyle = it.active ? (it.tail ? '#fda4af' : '#f8fafc') : '#475569';
+            ctx.font = it.active ? '600 12px -apple-system, sans-serif' : '12px -apple-system, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(it.text, padL - 10, y + rowH / 2);
+
+            // Background raw probability ghost bar
+            const rawW = it.rawP * pw;
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.2)';
+            ctx.fillRect(padL, barY, rawW, barH);
+
+            // Active shaped probability bar
+            if (it.active) {
+              const pW = Math.max(2, it.p * pw);
+              ctx.fillStyle = it.tail ? 'rgba(251, 113, 133, 0.85)' : 'rgba(52, 211, 153, 0.82)';
+              ctx.fillRect(padL, barY, pW, barH);
+            } else {
+              // Subtle strike-through for truncated tail
+              ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(padL, y + rowH / 2);
+              ctx.lineTo(padL + Math.max(16, rawW), y + rowH / 2);
+              ctx.stroke();
+            }
+
+            // Percentage text
+            ctx.textAlign = 'left';
+            ctx.font = '600 11px ui-monospace, monospace';
+            ctx.fillStyle = it.active ? (it.tail ? '#fda4af' : '#a7f3d0') : '#475569';
+            const label = it.active ? `${(it.p * 100).toFixed(1)}%` : '截断';
+            ctx.fillText(label, padL + Math.max(rawW, it.p * pw) + 7, y + rowH / 2);
+          });
+          ctx.restore();
+        }
+
+        // Render sampled chips
+        const uniq = new Set(app.disc.drawn.map((t) => t.text)).size;
+        const tailHits = app.disc.drawn.filter((t) => t.tail).length;
+        streamStats.textContent = `独有词数: ${uniq} · 长尾幻觉命中: ${tailHits} / 32 次`;
+        tokenChips.innerHTML = app.disc.drawn.map((t) =>
+          `<span class="tok-chip ${t.tail ? 'tail' : ''}">${t.text}</span>`
+        ).join('');
+
+        // Telemetry
+        keptCountPill.textContent = `入围 ${shaped.kept} / ${shaped.items.length} 词`;
+        dEntVal.textContent = shaped.H.toFixed(2);
+        dPplSub.textContent = `等效候选数 2ᴴ = ${shaped.ppl.toFixed(1)} 词`;
+        dMaxVal.textContent = `${(shaped.maxP * 100).toFixed(1)}%`;
+        dTailVal.textContent = `${(shaped.tailRisk * 100).toFixed(1)}%`;
+        dKeptVal.textContent = `${shaped.kept} 词`;
+        tailRiskCell.classList.toggle('danger', shaped.tailRisk > 0.08);
+
+        regimeBadge.className = 'regime-badge';
+        if (shaped.maxP > 0.96) {
+          regimeBadge.classList.add('warn');
+          regimeText.textContent = '近贪心解码 · 高确定性 / 低多样性';
+          discInsight.innerHTML =
+            `<strong>接近确定性优化（Greedy）：</strong>首词概率高达 <strong>${(shaped.maxP * 100).toFixed(1)}%</strong>，连续 32 次抽样几乎全为同一词（仅 <strong>${uniq}</strong> 个独有词），在长文本生成中极易退化为重复模板。`;
+        } else if (shaped.tailRisk > 0.08) {
+          regimeBadge.classList.add('danger');
+          regimeText.textContent = `长尾幻觉高危 · 失控概率 ${(shaped.tailRisk * 100).toFixed(1)}%`;
+          discInsight.innerHTML =
+            `<strong>高温长尾失控：</strong>分布被过度拉平，荒诞长尾词累计拿走了 <strong>${(shaped.tailRisk * 100).toFixed(1)}%</strong> 概率质量！把 <strong>Top-p 收到 0.85</strong> 即可立刻切断红标长尾。`;
+        } else {
+          regimeBadge.classList.add('green');
+          regimeText.textContent = `健康核采样 · 等效 ${shaped.ppl.toFixed(1)} 候选词 & 低幻觉`;
+          discInsight.innerHTML =
+            `<strong>真实性与多样性兼得：</strong>Top-p 自适应保留了核心 <strong>${shaped.kept}</strong> 个合理词，把长尾幻觉风险压至 <strong>${(shaped.tailRisk * 100).toFixed(1)}%</strong>，同时保留了丰富的采样多样性。`;
+        }
+      }
+
+      // ---------- Mode Switch & Main Loop ----------
+      function setMode(mode) {
+        app.mode = mode;
+        const isC = mode === 'cont';
+        modeTabs.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+        stageCont.classList.toggle('hidden', !isC);
+        stageDisc.classList.toggle('hidden', isC);
+        legendCont.classList.toggle('hidden', !isC);
+        legendDisc.classList.toggle('hidden', isC);
+        sideCont.classList.toggle('hidden', !isC);
+        sideDisc.classList.toggle('hidden', isC);
+        contLayers.classList.toggle('hidden', !isC);
+
+        formulaPill.innerHTML = isC
+          ? '<strong>x_{k+1} = x_k + ½η ∇log p(x_k) + √(ηT) ε</strong> &nbsp;·&nbsp; 梯度爬峰 vs 噪声保多样性'
+          : '<strong>q(w) ∝ exp(z_w / T) · 𝟙[w ∈ V^(p)]</strong> &nbsp;·&nbsp; 温度缩放 + 核截断整形';
+
+        requestAnimationFrame(() => {
+          if (isC) renderCont();
+          else renderDisc(false);
+        });
+      }
+
+      modeTabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+      function tick() {
+        if (app.mode === 'cont' && app.cont.playing) {
+          stepParticles();
+          renderCont();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Controls Wiring ----------
+      function setAlgo(algo) {
+        app.cont.algo = algo;
+        document.querySelectorAll('[data-algo]').forEach((b) => b.classList.toggle('active', b.dataset.algo === algo));
+        tempSlider.disabled = algo !== 'langevin';
+        if (algo === 'map') { tempVal.textContent = '0.00'; }
+        else if (algo === 'annealed') { tempVal.textContent = '退火'; }
+        else { tempVal.textContent = app.cont.temp.toFixed(2); }
+        resetParticles();
+        renderCont();
+      }
+
+      function setDist(dist) {
+        app.cont.dist = dist;
+        document.querySelectorAll('[data-dist]').forEach((b) => b.classList.toggle('active', b.dataset.dist === dist));
+        sepGroup.classList.toggle('hidden', dist === 'ring');
+        resetParticles();
+        renderCont();
+      }
+
+      document.querySelectorAll('[data-algo]').forEach((b) => b.addEventListener('click', () => setAlgo(b.dataset.algo)));
+      document.querySelectorAll('[data-dist]').forEach((b) => b.addEventListener('click', () => setDist(b.dataset.dist)));
+
+      tempSlider.addEventListener('input', () => {
+        app.cont.temp = parseFloat(tempSlider.value);
+        tempVal.textContent = app.cont.temp.toFixed(2);
+      });
+
+      sepSlider.addEventListener('input', () => {
+        app.cont.sep = parseFloat(sepSlider.value);
+        sepVal.textContent = app.cont.sep.toFixed(2);
+        invalidateHeatmap();
+      });
+
+      contPlayBtn.addEventListener('click', () => {
+        app.cont.playing = !app.cont.playing;
+        contPlayBtn.textContent = app.cont.playing ? '⏸ 暂停演化' : '▶ 继续演化';
+      });
+
+      contResetBtn.addEventListener('click', () => {
+        resetParticles();
+        renderCont();
+      });
+
+      document.querySelectorAll('#contLayers .chip-toggle').forEach((chip) => {
+        const layer = chip.dataset.layer;
+        const cb = chip.querySelector('input');
+        cb.addEventListener('change', () => {
+          if (layer === 'score') app.cont.showScore = cb.checked;
+          else app.cont.showContours = cb.checked;
+          chip.classList.toggle('active', cb.checked);
+          renderCont();
+        });
+      });
+
+      // Click on canvasCont to inject fresh particles
+      canvasCont.addEventListener('pointerdown', (e) => {
+        const r = canvasCont.getBoundingClientRect();
+        const scale = Math.min(r.width, r.height) / (2 * WORLD);
+        const wx = (e.clientX - r.left - r.width / 2) / scale;
+        const wy = (r.height / 2 - (e.clientY - r.top)) / scale;
+        for (let i = 0; i < 24; i++) {
+          const idx = Math.floor(rand() * app.cont.particles.length);
+          app.cont.particles[idx] = [wx + randn() * 0.2, wy + randn() * 0.2];
+        }
+        renderCont();
+      });
+
+      // Discrete Controls
+      document.querySelectorAll('[data-ctx]').forEach((b) => {
+        b.addEventListener('click', () => {
+          app.disc.ctxKey = b.dataset.ctx;
+          document.querySelectorAll('[data-ctx]').forEach((x) => x.classList.toggle('active', x === b));
+          renderDisc(true);
+        });
+      });
+
+      dTemp.addEventListener('input', () => {
+        app.disc.temp = parseFloat(dTemp.value);
+        dTempVal.textContent = app.disc.temp.toFixed(2);
+        renderDisc(true);
+      });
+      dTopK.addEventListener('input', () => {
+        app.disc.topK = parseInt(dTopK.value, 10);
+        dTopKVal.textContent = String(app.disc.topK);
+        renderDisc(true);
+      });
+      dTopP.addEventListener('input', () => {
+        app.disc.topP = parseFloat(dTopP.value);
+        dTopPVal.textContent = app.disc.topP.toFixed(2);
+        renderDisc(true);
+      });
+      resampleTokensBtn.addEventListener('click', () => renderDisc(true));
+      resetDiscBtn.addEventListener('click', () => {
+        app.disc.temp = 1.0; app.disc.topK = 12; app.disc.topP = 0.90;
+        dTemp.value = '1.00'; dTempVal.textContent = '1.00';
+        dTopK.value = '12'; dTopKVal.textContent = '12';
+        dTopP.value = '0.90'; dTopPVal.textContent = '0.90';
+        renderDisc(true);
+      });
+
+      document.querySelectorAll('[data-disc-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = b.dataset.discPreset;
+          if (p === 'greedy') { app.disc.temp = 0.05; app.disc.topK = 12; app.disc.topP = 1.00; }
+          else if (p === 'nucleus') { app.disc.temp = 0.90; app.disc.topK = 12; app.disc.topP = 0.85; }
+          else { app.disc.temp = 2.00; app.disc.topK = 12; app.disc.topP = 1.00; }
+          dTemp.value = app.disc.temp.toFixed(2); dTempVal.textContent = app.disc.temp.toFixed(2);
+          dTopK.value = String(app.disc.topK); dTopKVal.textContent = String(app.disc.topK);
+          dTopP.value = app.disc.topP.toFixed(2); dTopPVal.textContent = app.disc.topP.toFixed(2);
+          renderDisc(true);
+        });
+      });
+
+      // Guided Experiment Buttons
+      document.getElementById('expMapCollapse').addEventListener('click', () => {
+        setMode('cont');
+        app.cont.playing = true; contPlayBtn.textContent = '⏸ 暂停演化';
+        setDist('bimodal');
+        setAlgo('map');
+      });
+
+      document.getElementById('expIslandFix').addEventListener('click', () => {
+        setMode('cont');
+        app.cont.playing = true; contPlayBtn.textContent = '⏸ 暂停演化';
+        app.cont.sep = 4.6; sepSlider.value = '4.6'; sepVal.textContent = '4.60';
+        setDist('bimodal');
+        setAlgo('annealed');
+      });
+
+      document.getElementById('expNucleus').addEventListener('click', () => {
+        setMode('disc');
+        app.disc.ctxKey = 'academy';
+        document.querySelectorAll('[data-ctx]').forEach((x) => x.classList.toggle('active', x.dataset.ctx === 'academy'));
+        app.disc.temp = 2.0; app.disc.topK = 12; app.disc.topP = 1.0;
+        dTemp.value = '2.00'; dTempVal.textContent = '2.00';
+        dTopK.value = '12'; dTopKVal.textContent = '12';
+        dTopP.value = '1.00'; dTopPVal.textContent = '1.00';
+        renderDisc(true);
+      });
+
+      // ResizeObserver & GitHub Auto-Links
+      const ro = new ResizeObserver(() => {
+        if (app.mode === 'cont') renderCont();
+        else renderDisc(false);
+      });
+      ro.observe(canvasCont.parentElement);
+      ro.observe(canvasDisc.parentElement);
+
+      (() => {
+        const m = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          const segs = window.location.pathname.split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : 'concept-atlas';
+          const baseRepo = `https://github.com/${m[1]}/${repo}`;
+          document.getElementById('readmeLink').href = `${baseRepo}/blob/main/concepts/generation-as-sampling/README.md`;
+          document.getElementById('atlasLink').href = `https://${m[1]}.github.io/${repo}/`;
+        }
+      })();
+
+      // Init
+      resetParticles();
+      renderCont();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

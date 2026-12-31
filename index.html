@@ -828,6 +828,7 @@
       <button class="filter-btn" data-filter="prob" type="button">Α · 概率统计与多元分布</button>
       <button class="filter-btn" data-filter="linalg" type="button">Β · 线性代数与表征几何</button>
       <button class="filter-btn" data-filter="calc" type="button">Γ · 多元微积分与动力系统</button>
+      <button class="filter-btn" data-filter="gen" type="button">Δ · 生成建模与采样动力学</button>
     </div>
 
     <section class="atlas-grid" id="atlasGrid"></section>
@@ -877,7 +878,7 @@
           title: '雅可比行列式与散度',
           en: 'Jacobian Determinant & Divergence',
           status: 'done',
-          categories: ['prob', 'calc'],
+          categories: ['prob', 'calc', 'gen'],
           domains: ['多元微积分', '概率变换', '生成模型'],
           summary: '把微元方格拉变形的“体积倍率” det J，空间拉大几倍、密度就稀释几倍；连续流动时即瞬时膨胀率 ∇·v。'
         },
@@ -890,6 +891,16 @@
           categories: ['linalg', 'calc'],
           domains: ['线性代数', '数值优化', '物理扩散', '表征学习'],
           summary: '空间是否“认方向”：各方向一视同仁的正球（cI），还是存在偏心主轴的拉长椭球。'
+        },
+        {
+          slug: 'generation-as-sampling',
+          symbol: 'x~p',
+          title: '生成即采样',
+          en: 'Generation as Sampling',
+          status: 'done',
+          categories: ['prob', 'gen'],
+          domains: ['概率统计', '生成模型', '采样动力学'],
+          summary: '把“创作”看作从未知概率地形中按疏密抽出一枚新样本：把一团各向同性噪声雕琢进数据流形。'
         },
         {
           slug: 'precision-matrix',

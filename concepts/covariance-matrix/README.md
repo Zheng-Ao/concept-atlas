@@ -101,4 +101,4 @@ $$
 
 * **前置基础**：方差与标准差、内积与外积、对称矩阵谱分解
 * **平级对照**：相关系数矩阵、精度矩阵（`../precision-matrix/README.md`）、[雅可比行列式与散度](../jacobian-determinant/README.md)、[各向同性与各向异性](../isotropy-vs-anisotropy/README.md)
-* **直接延伸**：白化（`../whitening/README.md`）、马氏距离（`../mahalanobis-distance/README.md`）、主成分分析（PCA）
+* **直接延伸**：白化（`../whitening/README.md`）、马氏距离（`../mahalanobis-distance/README.md`）、主成分分析（PCA）、[生成即采样](../generation-as-sampling/README.md)
